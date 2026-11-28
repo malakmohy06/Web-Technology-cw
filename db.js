@@ -39,7 +39,16 @@ const createReviewTable = `CREATE TABLE IF NOT EXISTS REVIEWS (
         UNIQUE (USER_ID, TRIP_ID)
 )`;
 
+const createGameTable = `
+    CREATE TABLE IF NOT EXISTS GAMES (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        TITLE VARCHAR(150) NOT NULL,
+        GENRE VARCHAR(80) NOT NULL
+    )
+`;
+
 module.exports = {
+    createGameTable,
     db,
     createUserTable,
     createTripTable,
