@@ -54,11 +54,11 @@ const registerUser = async (req, res) => {
     // 5. Insert user into database
     const query = `
         INSERT INTO USERS (USERNAME, EMAIL, PASSWORD)
-        VALUES ('${cleanUsername}', '${cleanEmail}', '${cleanPassword}')
+        VALUES (?, ?, ?)
     `;
 
     try {
-        const [result] = await db.query(query);
+        const [result] = await db.execute(query, [cleanUsername, cleanEmail, cleanPassword]);
 
         const [newUser] = await db.query(
             `SELECT ID, USERNAME, EMAIL, ROLE
