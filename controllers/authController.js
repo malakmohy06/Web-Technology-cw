@@ -90,12 +90,10 @@ const loginUser = async (req, res) => {
             message: 'Please provide both email and password.'
         });
     }
-    const query = `
-        SELECT * FROM USERS WHERE EMAIL = '${email}'
-    `;
+  const query = 'SELECT * FROM USERS WHERE EMAIL = ?';
 
     try {
-        const [users] = await db.query(query);
+        const [users] = await db.execute(query, [email]);
         if (users.length === 0) {
             return res.status(401).json({
                 message: 'Invalid email or password.'
