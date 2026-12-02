@@ -47,8 +47,20 @@ const createGameTable = `
     )
 `;
 
+const createBacklogTable = `
+    CREATE TABLE IF NOT EXISTS BACKLOG (
+        USER_ID INT NOT NULL,
+        GAME_ID INT NOT NULL,
+        STATUS ENUM('Plan to Play', 'Playing', 'Completed') NOT NULL DEFAULT 'Plan to Play',
+        PRIMARY KEY (USER_ID, GAME_ID),
+        FOREIGN KEY (USER_ID) REFERENCES USERS(ID),
+        FOREIGN KEY (GAME_ID) REFERENCES GAMES(ID)
+    )
+`;
+
 module.exports = {
     createGameTable,
+    createBacklogTable,
     db,
     createUserTable,
     createTripTable,

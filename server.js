@@ -3,6 +3,7 @@ const {
   db, 
   createUserTable, 
   createGameTable,
+  createBacklogTable,
   createTripTable, 
   createReviewTable } = require('./db.js');
 const dotenv = require('dotenv');
@@ -18,6 +19,9 @@ async function startServer() {
 
     await db.query(createGameTable);
     console.log('Games table created or already exists.');
+
+    await db.query(createBacklogTable);
+    console.log('Backlog table created or already exists.');
 
     await db.query(createReviewTable);
     console.log('Reviews table created or already exists.');
