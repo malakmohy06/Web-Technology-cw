@@ -1,0 +1,80 @@
+{
+  "info": {
+    "_postman_id": "aa3b589e-8980-4c73-b83a-ffc1336e7fae",
+    "name": "Gaming Hub",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58867871",
+    "_collection_link": "https://go.postman.co/collection/58867871-aa3b589e-8980-4c73-b83a-ffc1336e7fae?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Get missing game.",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Missing game returns 404 and explains why\", function () {",
+              "    pm.response.to.have.status(404);",
+              "    pm.expect(pm.response.json().message).to.equal(\"Game not found.\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/games/9999",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "games",
+            "9999"
+          ]
+        },
+        "description": "This is a GET request and it is used to \"get\" data from an endpoint. There is no request body for a GET request, but you can use query parameters to help specify the resource you want data on (e.g., in this request, we have `id=1`).\n\nA successful GET response will have a `200 OK` status, and should include some kind of response body - for example, HTML web content or JSON data."
+      },
+      "response": []
+    },
+    {
+      "name": "Get game with invalid ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Invalid game ID returns 400 and explains the required format\", function () {",
+              "    pm.response.to.have.status(400);",
+              "    pm.expect(pm.response.json().message).to.equal(\"Game ID must be a positive integer.\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/games/abc",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "games",
+            "abc"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
