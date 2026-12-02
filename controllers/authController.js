@@ -109,7 +109,11 @@ const loginUser = async (req, res) => {
 
         return res.status(200).json({
             message: 'User logged in successfully',
-            data: users[0]
+            data: {
+                ID: user.ID,
+                USERNAME: user.USERNAME,
+                EMAIL: user.EMAIL,
+                ROLE: user.ROLE}
         });
     } catch (error) {
         return res.status(500).json({
