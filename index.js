@@ -1,12 +1,12 @@
 const express = require('express');
 const session = require('express-session');
+const backlogRouter = require('./routes/backlogRoutes');
 const MySQLStore = require('express-mysql-session')(session);
 
 require('dotenv').config();
 
 const userRouter = require('./routes/userRoutes');
 const authRouter = require('./routes/authRoutes');
-const tripRouter = require('./routes/tripRoutes');
 const gameRouter = require('./routes/gameRoutes');
 
 const app = express();
@@ -35,9 +35,9 @@ app.use(session({
   }
 }));
 
+app.use('/backlog', backlogRouter);
 app.use('/users', userRouter);
 app.use('/auth', authRouter);
-app.use('/trips', tripRouter);
 app.use('/games', gameRouter);
 
 module.exports = {
