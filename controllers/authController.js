@@ -6,6 +6,8 @@ const {
     validatePassword
 } = require('../utils/validators');
 
+const { hashPassword, verifyPassword } = require('../utils/passwords');
+
 const registerUser = async (req, res) => {
     const { username, email, password } = req.body;
 
@@ -58,7 +60,9 @@ const registerUser = async (req, res) => {
     `;
 
     try {
-        const [result] = await db.execute(query, [cleanUsername, cleanEmail, cleanPassword]);
+        const hashedPassword = await hashPassword(cleanPassword);
+
+        const [result] = await db.execute(query, [cleanUsername, cleanEmail, hashedPassword]);
 
         const [newUser] = await db.query(
             `SELECT ID, USERNAME, EMAIL, ROLE
@@ -101,7 +105,7 @@ const loginUser = async (req, res) => {
         }
 
         const user = users[0];
-        if (user.PASSWORD !== password) {
+        if (!(await verifyPassword(password, user.PASSWORD))) {
             return res.status(401).json({
                 message: 'Invalid email or password.'
             });
