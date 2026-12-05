@@ -110,7 +110,21 @@ const loginUser = async (req, res) => {
                 message: 'Invalid email or password.'
             });
         }
+    await new Promise((resolve, reject) => {
+    req.session.regenerate((error) => {
+        if (error) {
+            return reject(error);
+        }
+        resolve();
+    });
+});
 
+    req.session.user = {
+    ID: user.ID,
+    USERNAME: user.USERNAME,
+    EMAIL: user.EMAIL,
+    ROLE: user.ROLE
+};
         return res.status(200).json({
             message: 'User logged in successfully',
             data: {
@@ -125,8 +139,20 @@ const loginUser = async (req, res) => {
         });
     }
 };
+const getCurrentUser = (req, res) => {
+    if (!req.session.user) {
+        return res.status(401).json({
+            message: 'Not logged in.'
+        });
+    }
+
+    return res.status(200).json({
+        data: req.session.user
+    });
+};
 
 module.exports = {
     registerUser,
-    loginUser
+    loginUser,
+    getCurrentUser
 };
