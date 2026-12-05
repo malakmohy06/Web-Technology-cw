@@ -71,4 +71,52 @@ const addToBacklog = async (req, res) => {
     }
 };
 
-module.exports = { getMyBacklog, addToBacklog };
+const updateBacklogStatus = async (req, res) => {
+    const gameId = Number(req.params.gameId);
+    const status = req.body?.status;
+    const allowedStatuses = ['Plan to Play', 'Playing', 'Completed'];
+
+    if (!Number.isInteger(gameId) || gameId < 1) {
+        return res.status(400).json({
+            message: 'Game ID must be a positive integer.'
+        });
+    }
+
+    if (!allowedStatuses.includes(status)) {
+        return res.status(400).json({
+            message: 'Status must be Plan to Play, Playing, or Completed.'
+        });
+    }
+
+    try {
+        const [games] = await db.execute(
+            'SELECT GAME_ID FROM BACKLOG WHERE USER_ID = ? AND GAME_ID = ?',
+            [req.session.user.ID, gameId]
+        );
+
+        if (games.length === 0) {
+            return res.status(404).json({
+                message: 'Game is not in your backlog.'
+            });
+        }
+
+        await db.execute(
+            'UPDATE BACKLOG SET STATUS = ? WHERE USER_ID = ? AND GAME_ID = ?',
+            [status, req.session.user.ID, gameId]
+        );
+
+        return res.status(200).json({
+            message: 'Backlog status updated.',
+            data: {
+                GAME_ID: gameId,
+                STATUS: status
+            }
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: 'Database error'
+        });
+    }
+};
+
+module.exports = { getMyBacklog, addToBacklog, updateBacklogStatus };
