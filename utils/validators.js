@@ -33,6 +33,8 @@ const validateEmail = (email) => {
 
 const validatePassword = (password) => {
     if (!password) return 'Password is required';
+        if (typeof password !== 'string' || Buffer.byteLength(password, 'utf8') > 72) {
+        return 'Password must be text and at most 72 bytes.';}
     if (!isStrongPassword(password)) {
         return 'Password must have 8+ chars, upper, lower, number, and special char';
     }

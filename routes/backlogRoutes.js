@@ -1,6 +1,7 @@
 const express = require('express');
 const { getMyBacklog, addToBacklog, updateBacklogStatus } =
  require('../controllers/backlogController');
+const { requireLogin } = require('../utils/authMiddleware');
 
 const backlogRouter = express.Router();
 
