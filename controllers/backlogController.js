@@ -10,7 +10,7 @@ const getMyBacklog = async (req, res) => {
             ORDER BY G.TITLE
         `;
 
-        const [games] = await db.execute(query, [req.session.user.ID]);
+        const [games] = await db.execute(query, [req.user.ID]);
 
         return res.status(200).json({
             status: 'success',
@@ -47,7 +47,7 @@ const addToBacklog = async (req, res) => {
 
         await db.execute(
             'INSERT INTO BACKLOG (USER_ID, GAME_ID) VALUES (?, ?)',
-            [req.session.user.ID, gameId]
+            [req.user.ID, gameId]
         );
 
         return res.status(201).json({
@@ -91,7 +91,7 @@ const updateBacklogStatus = async (req, res) => {
     try {
         const [games] = await db.execute(
             'SELECT GAME_ID FROM BACKLOG WHERE USER_ID = ? AND GAME_ID = ?',
-            [req.session.user.ID, gameId]
+            [req.user.ID, gameId]
         );
 
         if (games.length === 0) {
@@ -102,7 +102,7 @@ const updateBacklogStatus = async (req, res) => {
 
         await db.execute(
             'UPDATE BACKLOG SET STATUS = ? WHERE USER_ID = ? AND GAME_ID = ?',
-            [status, req.session.user.ID, gameId]
+            [status, req.user.ID, gameId]
         );
 
         return res.status(200).json({

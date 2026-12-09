@@ -7,7 +7,7 @@ const {
 } = require('../utils/validators');
 
 const { hashPassword, verifyPassword } = require('../utils/passwords');
-
+const signToken = require('../utils/signToken');
 const registerUser = async (req, res) => {
     const { username, email, password } = req.body;
 
@@ -88,67 +88,75 @@ const registerUser = async (req, res) => {
 };
 
 const loginUser = async (req, res) => {
-    const { email, password } = req.body;
-    if (!email || !password) {
+    const { email, password } = req.body || {};
+
+    if (typeof email !== 'string' || !email ||
+        typeof password !== 'string' || !password) {
         return res.status(400).json({
             message: 'Please provide both email and password.'
         });
     }
-  const query = 'SELECT * FROM USERS WHERE EMAIL = ?';
 
     try {
-        const [users] = await db.execute(query, [email]);
-        if (users.length === 0) {
-            return res.status(401).json({
-                message: 'Invalid email or password.'
-            });
-        }
+        const [users] = await db.execute(
+            'SELECT ID, USERNAME, EMAIL, PASSWORD, ROLE FROM USERS WHERE EMAIL = ?',
+            [email]
+        );
 
         const user = users[0];
-        if (!(await verifyPassword(password, user.PASSWORD))) {
+
+        if (!user || !(await verifyPassword(password, user.PASSWORD))) {
             return res.status(401).json({
                 message: 'Invalid email or password.'
             });
         }
-    await new Promise((resolve, reject) => {
-    req.session.regenerate((error) => {
-        if (error) {
-            return reject(error);
-        }
-        resolve();
-    });
-});
 
-    req.session.user = {
-    ID: user.ID,
-    USERNAME: user.USERNAME,
-    EMAIL: user.EMAIL,
-    ROLE: user.ROLE
-};
+        const token = signToken(user.ID, user.ROLE);
+
+        res.cookie('jwt', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            path: '/',
+            maxAge: 15 * 60 * 1000
+        });
+
         return res.status(200).json({
             message: 'User logged in successfully',
             data: {
                 ID: user.ID,
                 USERNAME: user.USERNAME,
                 EMAIL: user.EMAIL,
-                ROLE: user.ROLE}
+                ROLE: user.ROLE
+            }
         });
     } catch (error) {
         return res.status(500).json({
-            message: 'Database error',
+            message: 'Could not log in.'
         });
     }
 };
-const getCurrentUser = (req, res) => {
-    if (!req.session.user) {
-        return res.status(401).json({
-            message: 'Not logged in.'
+const getCurrentUser = async (req, res) => {
+    try {
+        const [users] = await db.execute(
+            'SELECT ID, USERNAME, EMAIL, ROLE FROM USERS WHERE ID = ?',
+            [req.user.ID]
+        );
+
+        if (users.length === 0) {
+            return res.status(401).json({
+                message: 'Account no longer exists.'
+            });
+        }
+
+        return res.status(200).json({
+            data: users[0]
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: 'Could not load profile.'
         });
     }
-
-    return res.status(200).json({
-        data: req.session.user
-    });
 };
 
 module.exports = {
