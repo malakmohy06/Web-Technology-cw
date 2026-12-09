@@ -58,7 +58,17 @@ const createRefreshTokenTable = `
         FOREIGN KEY (USER_ID) REFERENCES USERS(ID) ON DELETE CASCADE
     )
 `;
-
+const createCommentTable = `
+    CREATE TABLE IF NOT EXISTS COMMENTS (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        USER_ID INT NOT NULL,
+        GAME_ID INT NOT NULL,
+        COMMENT_TEXT TEXT NOT NULL,
+        CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (USER_ID) REFERENCES USERS(ID),
+        FOREIGN KEY (GAME_ID) REFERENCES GAMES(ID)
+    )
+`;
 module.exports = {
     createGameTable,
     createBacklogTable,
@@ -66,4 +76,5 @@ module.exports = {
     createUserTable,
     createRefreshTokenTable,
     createGenreTable,
+    createCommentTable,
 }

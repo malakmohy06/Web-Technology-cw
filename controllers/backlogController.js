@@ -1,27 +1,39 @@
 const { db } = require('../db');
 
 const getMyBacklog = async (req, res) => {
-    try {
-        const query = `
-            SELECT G.ID, G.TITLE, G.GENRE, B.STATUS
-            FROM BACKLOG AS B
-            INNER JOIN GAMES AS G ON B.GAME_ID = G.ID
-            INNER JOIN GENRES ON GENRES.ID = G.GENRE_ID
-            WHERE B.USER_ID = ?
-            ORDER BY G.TITLE
-        `;
+    const page = Math.max(parseInt(req.query.page) || 1, 1);
+    const take = Math.max(parseInt(req.query.take) || 10, 1);
+    const offset = (page - 1) * take;
 
-        const [games] = await db.execute(query, [req.user.ID]);
+    try {
+        const [[count]] = await db.execute(
+            'SELECT COUNT(*) AS total FROM BACKLOG WHERE USER_ID = ?',
+            [req.user.ID]
+        );
+
+        const [games] = await db.execute(
+            `SELECT G.ID, G.TITLE, GENRES.NAME AS GENRE, B.STATUS
+             FROM BACKLOG AS B
+             INNER JOIN GAMES AS G ON B.GAME_ID = G.ID
+             INNER JOIN GENRES ON GENRES.ID = G.GENRE_ID
+             WHERE B.USER_ID = ?
+             ORDER BY G.TITLE
+             LIMIT ? OFFSET ?`,
+            [req.user.ID, take, offset]
+        );
+
+        const total = Number(count.total);
 
         return res.status(200).json({
             status: 'success',
-            results: games.length,
+            page,
+            take,
+            total,
+            totalPages: Math.ceil(total / take),
             data: games
         });
     } catch (error) {
-        return res.status(500).json({
-            message: 'Database error'
-        });
+        return res.status(500).json({ message: 'Database error' });
     }
 };
 
