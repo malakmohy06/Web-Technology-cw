@@ -41,10 +41,20 @@ const createBacklogTable = `
         FOREIGN KEY (GAME_ID) REFERENCES GAMES(ID)
     )
 `;
+const createRefreshTokenTable = `
+    CREATE TABLE IF NOT EXISTS REFRESH_TOKENS (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        USER_ID INT NOT NULL,
+        TOKEN_HASH CHAR(64) NOT NULL UNIQUE,
+        EXPIRES_AT DATETIME NOT NULL,
+        FOREIGN KEY (USER_ID) REFERENCES USERS(ID) ON DELETE CASCADE
+    )
+`;
 
 module.exports = {
     createGameTable,
     createBacklogTable,
     db,
     createUserTable,
+    createRefreshTokenTable,
 }

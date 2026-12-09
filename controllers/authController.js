@@ -8,6 +8,8 @@ const {
 
 const { hashPassword, verifyPassword } = require('../utils/passwords');
 const signToken = require('../utils/signToken');
+const crypto = require('crypto');
+const REFRESH_TOKEN_DAYS = 7;
 const registerUser = async (req, res) => {
     const { username, email, password } = req.body;
 
@@ -88,7 +90,7 @@ const registerUser = async (req, res) => {
 };
 
 const loginUser = async (req, res) => {
-    const { email, password } = req.body || {};
+    const { email, password, rememberMe } = req.body || {};
 
     if (typeof email !== 'string' || !email ||
         typeof password !== 'string' || !password) {
@@ -112,7 +114,18 @@ const loginUser = async (req, res) => {
         }
 
         const token = signToken(user.ID, user.ROLE);
+        let refreshToken;
 
+        if (rememberMe === true) {
+        refreshToken = crypto.randomBytes(32).toString('hex');
+        const tokenHash = crypto.createHash('sha256').update(refreshToken).digest('hex');
+        const expiresAt = new Date(Date.now() + REFRESH_TOKEN_DAYS * 24 * 60 * 60 * 1000);
+
+    await db.execute(
+        'INSERT INTO REFRESH_TOKENS (USER_ID, TOKEN_HASH, EXPIRES_AT) VALUES (?, ?, ?)',
+        [user.ID, tokenHash, expiresAt]
+    );
+}
         res.cookie('jwt', token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
@@ -120,6 +133,15 @@ const loginUser = async (req, res) => {
             path: '/',
             maxAge: 15 * 60 * 1000
         });
+        if (refreshToken) {
+        res.cookie('refreshToken', refreshToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            path: '/auth',
+            maxAge: REFRESH_TOKEN_DAYS * 24 * 60 * 60 * 1000
+      });
+}
 
         return res.status(200).json({
             message: 'User logged in successfully',
@@ -159,8 +181,133 @@ const getCurrentUser = async (req, res) => {
     }
 };
 
+const refreshLogin = async (req, res) => {
+    const refreshToken = req.cookies?.refreshToken;
+
+    if (!refreshToken) {
+        return res.status(401).json({ message: 'Please log in again.' });
+    }
+
+    try {
+        const tokenHash = crypto
+            .createHash('sha256')
+            .update(refreshToken)
+            .digest('hex');
+
+        const [tokens] = await db.execute(
+            'SELECT USER_ID FROM REFRESH_TOKENS WHERE TOKEN_HASH = ? AND EXPIRES_AT > NOW()',
+            [tokenHash]
+        );
+
+        if (tokens.length === 0) {
+            return res.status(401).json({ message: 'Please log in again.' });
+        }
+
+        const [users] = await db.execute(
+            'SELECT ID, USERNAME, EMAIL, ROLE FROM USERS WHERE ID = ?',
+            [tokens[0].USER_ID]
+        );
+
+        if (users.length === 0) {
+            return res.status(401).json({ message: 'Account no longer exists.' });
+        }
+
+        const user = users[0];
+        const newAccessToken = signToken(user.ID, user.ROLE);
+        const newRefreshToken = crypto.randomBytes(32).toString('hex');
+        const newTokenHash = crypto.createHash('sha256').update(newRefreshToken).digest('hex');
+        const expiresAt = new Date(Date.now() + REFRESH_TOKEN_DAYS * 24 * 60 * 60 * 1000);
+
+        await db.execute(
+            'UPDATE REFRESH_TOKENS SET TOKEN_HASH = ?, EXPIRES_AT = ? WHERE TOKEN_HASH = ?',
+            [newTokenHash, expiresAt, tokenHash]
+        );
+
+        res.cookie('jwt', newAccessToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            path: '/',
+            maxAge: 15 * 60 * 1000
+        });
+
+        res.cookie('refreshToken', newRefreshToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            path: '/auth',
+            maxAge: REFRESH_TOKEN_DAYS * 24 * 60 * 60 * 1000
+        });
+
+        return res.status(200).json({
+            message: 'Login renewed successfully.',
+            data: {
+                ID: user.ID,
+                USERNAME: user.USERNAME,
+                EMAIL: user.EMAIL,
+                ROLE: user.ROLE
+            }
+        });
+    } catch (error) {
+        return res.status(500).json({ message: 'Could not renew login.' });
+    }
+};
+
+const logoutUser = (req, res) => {
+    res.clearCookie('jwt', {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/'
+    });
+
+const logoutUser = async (req, res) => {
+    const refreshToken = req.cookies?.refreshToken;
+
+    try {
+        if (refreshToken) {
+            const tokenHash = crypto
+                .createHash('sha256')
+                .update(refreshToken)
+                .digest('hex');
+
+            await db.execute(
+                'DELETE FROM REFRESH_TOKENS WHERE TOKEN_HASH = ?',
+                [tokenHash]
+            );
+        }
+
+        res.clearCookie('jwt', {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            path: '/'
+        });
+
+        res.clearCookie('refreshToken', {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            path: '/auth'
+        });
+
+        return res.status(200).json({
+            message: 'User logged out successfully.'
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: 'Could not log out.'
+        });
+    }
+};    
+
+    return res.status(200).json({
+        message: 'User logged out successfully.'
+    });
+};
 module.exports = {
     registerUser,
     loginUser,
-    getCurrentUser
+    getCurrentUser,
+    logoutUser
 };
