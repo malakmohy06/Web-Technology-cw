@@ -26,5 +26,14 @@ const requireLogin = (req, res, next) => {
 
     next();
 };
+const requireAdmin = (req, res, next) => {
+    if (req.user?.ROLE !== 'admin') {
+        return res.status(403).json({
+            message: 'Admin access required.'
+        });
+    }
 
-module.exports = { requireLogin };
+    next();
+};
+
+module.exports = { requireLogin , requireAdmin };
