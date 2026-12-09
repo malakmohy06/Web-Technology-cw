@@ -18,7 +18,7 @@ const registerUser = async (req, res) => {
 
     const cleanEmail = sanitizeInput(email);
 
-    // Do NOT trim or lowercase passwords
+    
     const cleanPassword = password;
 
     // 2. Check required fields
@@ -253,15 +253,7 @@ const refreshLogin = async (req, res) => {
     }
 };
 
-const logoutUser = (req, res) => {
-    res.clearCookie('jwt', {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        path: '/'
-    });
-
-const logoutUser = async (req, res) => {
+    const logoutUser = async (req, res) => {
     const refreshToken = req.cookies?.refreshToken;
 
     try {
@@ -300,14 +292,10 @@ const logoutUser = async (req, res) => {
         });
     }
 };    
-
-    return res.status(200).json({
-        message: 'User logged out successfully.'
-    });
-};
 module.exports = {
     registerUser,
     loginUser,
     getCurrentUser,
+    refreshLogin,
     logoutUser
 };

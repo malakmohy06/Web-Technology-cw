@@ -21,13 +21,21 @@ const createUserTable = `CREATE TABLE IF NOT EXISTS USERS (
         FOREIGN KEY (MANAGER_ID) REFERENCES USERS(ID)
     );
 `;
-
+const createGenreTable = `
+    CREATE TABLE IF NOT EXISTS GENRES (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        NAME VARCHAR(80) NOT NULL UNIQUE
+    )
+`;
 
 const createGameTable = `
     CREATE TABLE IF NOT EXISTS GAMES (
         ID INT AUTO_INCREMENT PRIMARY KEY,
         TITLE VARCHAR(150) NOT NULL,
-        GENRE VARCHAR(80) NOT NULL
+        GENRE_ID INT NOT NULL,
+        DESCRIPTION TEXT,
+        DOWNLOAD_URL VARCHAR(2048),
+        FOREIGN KEY (GENRE_ID) REFERENCES GENRES(ID)
     )
 `;
 
@@ -57,4 +65,5 @@ module.exports = {
     db,
     createUserTable,
     createRefreshTokenTable,
+    createGenreTable,
 }

@@ -6,6 +6,7 @@ const getMyBacklog = async (req, res) => {
             SELECT G.ID, G.TITLE, G.GENRE, B.STATUS
             FROM BACKLOG AS B
             INNER JOIN GAMES AS G ON B.GAME_ID = G.ID
+            INNER JOIN GENRES ON GENRES.ID = G.GENRE_ID
             WHERE B.USER_ID = ?
             ORDER BY G.TITLE
         `;

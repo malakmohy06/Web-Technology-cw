@@ -3,8 +3,11 @@ const { db } = require('../db');
 const getAllGames = async (req, res) => {
     try {
         const [games] = await db.query(
-            'SELECT ID, TITLE, GENRE FROM GAMES ORDER BY TITLE, ID'
-        );
+      `SELECT G.ID, G.TITLE, GENRES.NAME AS GENRE
+       FROM GAMES G
+       JOIN GENRES ON GENRES.ID = G.GENRE_ID
+       ORDER BY G.TITLE, G.ID`
+      );
 
         return res.status(200).json({
             status: 'success',
@@ -18,6 +21,23 @@ const getAllGames = async (req, res) => {
         });
     }
 };
+const getAllGenres = async (req, res) => {
+    try {
+        const [genres] = await db.query(
+            'SELECT ID, NAME FROM GENRES ORDER BY NAME'
+        );
+
+        return res.status(200).json({
+            status: 'success',
+            results: genres.length,
+            data: genres
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: 'Could not load genres.'
+        });
+    }
+};
 
 const getGameById = async (req, res) => {
     const { id } = req.params;
@@ -28,7 +48,11 @@ const getGameById = async (req, res) => {
 
     try {
         const [games] = await db.execute(
-            'SELECT ID, TITLE, GENRE FROM GAMES WHERE ID = ?',
+            `SELECT G.ID, G.TITLE, GENRES.NAME AS GENRE
+             FROM GAMES G
+             JOIN GENRES ON GENRES.ID = G.GENRE_ID
+              WHERE G.ID = ?`
+              
             [id]);
         if (games.length === 0) {
             return res.status(404).json({ message: 'Game not found.' }); }
@@ -38,4 +62,4 @@ const getGameById = async (req, res) => {
         return res.status(500).json({ message: 'Could not load the game.' });}
 };
 
-module.exports = { getAllGames, getGameById };
+module.exports = { getAllGames, getAllGenres, getGameById };
