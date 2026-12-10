@@ -52,6 +52,12 @@ function makeCard(game) {
   }
 
   card.append(topline, title, ratingLine);
+
+  const detailsLink = document.createElement('a');
+  detailsLink.className = 'card-details-link';
+  detailsLink.href = `game.html?id=${encodeURIComponent(game.ID)}`;
+  detailsLink.textContent = 'View details →';
+  card.appendChild(detailsLink);
   return card;
 }
 

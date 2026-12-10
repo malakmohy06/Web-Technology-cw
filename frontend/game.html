@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101426">
+  <title>Game details · Gaming Hub</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Gaming Hub home">
+      <span class="brand-mark" aria-hidden="true">G</span>
+      <span>Gaming<span class="brand-accent">Hub</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="/#games">Games</a>
+      <div id="nav-auth" class="nav-auth">
+        <a class="login-link" href="login.html">Log in</a>
+        <a class="signup-link" href="signup.html">Sign up</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page-shell details-shell">
+    <a class="back-link" href="/#games">← Back to games</a>
+    <div id="details-state" class="state-message" role="status" aria-live="polite">Loading game details…</div>
+    <article id="game-details" class="details-card" hidden>
+      <p id="game-genre" class="eyebrow section-eyebrow"></p>
+      <h1 id="game-title"></h1>
+      <div id="game-rating" class="details-rating"></div>
+      <p id="game-description" class="details-description"></p>
+      <a id="download-link" class="hero-button details-download" hidden>Visit download page ↗</a>
+    </article>
+
+    <section class="details-section" aria-labelledby="ratings-title">
+      <div class="section-heading">
+        <div><p class="eyebrow section-eyebrow">PLAYER SCORES</p><h2 id="ratings-title">Ratings</h2></div>
+      </div>
+      <div id="rating-list" class="activity-list" aria-live="polite"></div>
+    </section>
+
+    <section class="details-section" aria-labelledby="comments-title">
+      <div class="section-heading">
+        <div><p class="eyebrow section-eyebrow">FROM THE COMMUNITY</p><h2 id="comments-title">Comments</h2></div>
+      </div>
+      <div id="comment-list" class="activity-list" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="/">
+      <span class="brand-mark" aria-hidden="true">G</span>
+      <span>Gaming<span class="brand-accent">Hub</span></span>
+    </a>
+    <p>Made for the games you love.</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

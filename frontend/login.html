@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101426">
+  <title>Log in · Gaming Hub</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-page">
+  <header class="site-header auth-header">
+    <a class="brand" href="/" aria-label="Gaming Hub home"><span class="brand-mark" aria-hidden="true">G</span><span>Gaming<span class="brand-accent">Hub</span></span></a>
+    <a class="back-link" href="/">← Back to games</a>
+  </header>
+  <main class="auth-shell">
+    <section class="auth-card" aria-labelledby="login-title">
+      <p class="eyebrow section-eyebrow">WELCOME BACK</p>
+      <h1 id="login-title">Log in</h1>
+      <p class="auth-intro">Pick up where your next gaming night begins.</p>
+      <p id="login-message" class="form-message" role="status" aria-live="polite"></p>
+      <form id="login-form" novalidate>
+        <label class="form-field" for="email">Email
+          <input id="email" name="email" type="email" autocomplete="email" required>
+        </label>
+        <label class="form-field" for="password">Password
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <label class="remember-row" for="remember-me"><input id="remember-me" name="rememberMe" type="checkbox"> Keep me logged in for a week</label>
+        <button class="primary-button" type="submit">Log in</button>
+      </form>
+      <p class="auth-switch">New here? <a href="signup.html">Create an account</a></p>
+    </section>
+  </main>
+  <script src="config.js"></script>
+  <script src="login.js"></script>
+</body>
+</html>
