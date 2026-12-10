@@ -6,6 +6,8 @@ const commentList = document.getElementById('comment-list');
 const contributionSection = document.getElementById('community-contribution');
 const contributionForms = document.getElementById('community-forms');
 const communityAccess = document.getElementById('community-access');
+const backlogButton = document.getElementById('add-backlog-button');
+const backlogMessage = document.getElementById('backlog-message');
 
 function addEmptyState(target, text) {
   const message = document.createElement('p');
@@ -77,7 +79,7 @@ function renderComments(comments) {
   });
 }
 
-function showLoginPrompt(message = 'Log in or create an account to rate and comment.') {
+function showLoginPrompt(message = 'Log in or create an account to save games, rate, and comment.') {
   communityAccess.replaceChildren(document.createTextNode(`${message} `));
   const loginLink = document.createElement('a');
   loginLink.href = 'login.html';
@@ -89,6 +91,7 @@ function showLoginPrompt(message = 'Log in or create an account to rate and comm
   communityAccess.append(loginLink, separator, signupLink);
   communityAccess.hidden = false;
   contributionForms.hidden = true;
+  backlogButton.hidden = true;
 }
 
 async function loadContributionAccess() {
@@ -102,12 +105,46 @@ async function loadContributionAccess() {
     }
     communityAccess.hidden = true;
     contributionForms.hidden = false;
+    backlogButton.hidden = false;
   } catch {
     communityAccess.textContent = 'Could not check your sign-in. Refresh the page and try again.';
     communityAccess.hidden = false;
     contributionForms.hidden = true;
   }
 }
+
+backlogButton.addEventListener('click', async () => {
+  backlogButton.disabled = true;
+  backlogMessage.textContent = '';
+  backlogMessage.classList.remove('form-error', 'form-success');
+
+  try {
+    const response = await fetch(`${API}/backlog`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ gameId: Number(gameId) })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (response.status === 401) {
+      showLoginPrompt(result.message || 'Your session has ended. Log in to continue.');
+      return;
+    }
+    if (!response.ok && response.status !== 409) {
+      throw new Error(result.message || 'Could not add this game to your backlog.');
+    }
+
+    backlogMessage.textContent = result.message || 'Game added to backlog.';
+    backlogMessage.classList.add('form-success');
+  } catch (error) {
+    backlogMessage.textContent = error instanceof TypeError
+      ? 'Could not reach the server. Please try again.'
+      : error.message;
+    backlogMessage.classList.add('form-error');
+  } finally {
+    backlogButton.disabled = false;
+  }
+});
 
 async function submitContribution(form, endpoint, payload, messageId) {
   const message = document.getElementById(messageId);

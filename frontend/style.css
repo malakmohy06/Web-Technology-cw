@@ -166,6 +166,11 @@ button { font: inherit; }
 .details-rating { display: flex; align-items: center; gap: 11px; margin-top: 15px; color: var(--text-muted); font-size: 13px; }
 .details-description { max-width: 720px; margin: 24px 0; color: var(--text-muted); white-space: pre-wrap; }
 .details-download { margin-top: 2px; }
+.backlog-action { margin-top: 15px; }
+.backlog-button { padding: 10px 14px; border: 1px solid rgba(167, 139, 250, 0.48); border-radius: 10px; background: rgba(139, 92, 246, 0.14); color: var(--lavender); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: background-color 180ms ease, border-color 180ms ease; }
+.backlog-button:hover:not(:disabled) { border-color: var(--purple-500); background: rgba(139, 92, 246, 0.25); }
+.backlog-button:disabled { opacity: 0.65; cursor: wait; }
+.backlog-action .form-message:not(:empty) { margin: 10px 0 0; }
 .details-section { margin-top: 40px; }
 .details-section .section-heading { margin-bottom: 16px; }
 .activity-list { display: grid; gap: 12px; }
