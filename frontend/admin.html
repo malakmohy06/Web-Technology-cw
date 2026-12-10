@@ -47,8 +47,28 @@
           <input id="download-url" name="downloadUrl" type="url" placeholder="https://example.com/game">
         </label>
         <p id="create-game-message" class="form-message" role="status" aria-live="polite"></p>
-        <button id="create-game-button" class="primary-button" type="submit">Add game</button>
+        <div class="admin-form-actions">
+          <button id="create-game-button" class="primary-button" type="submit">Add game</button>
+          <button id="cancel-edit-button" class="admin-secondary-button" type="button" hidden>Cancel edit</button>
+        </div>
       </form>
+    </section>
+
+    <section id="manage-games-section" class="admin-section" aria-labelledby="manage-games-title" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow section-eyebrow">COLLECTION</p>
+          <h2 id="manage-games-title">Manage games</h2>
+        </div>
+        <p id="admin-games-count" class="catalogue-count" aria-live="polite"></p>
+      </div>
+      <p id="manage-games-message" class="form-message" role="status" aria-live="polite"></p>
+      <div id="admin-games-list" class="admin-game-list" aria-live="polite" aria-busy="true"></div>
+      <div class="pagination" aria-label="Admin game pages">
+        <button id="admin-games-previous" class="page-button" type="button" disabled>← <span>Previous</span></button>
+        <span id="admin-games-page" class="page-indicator">Page 1</span>
+        <button id="admin-games-next" class="page-button" type="button" disabled><span>Next</span> →</button>
+      </div>
     </section>
   </main>
 

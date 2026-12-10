@@ -266,6 +266,21 @@ button { font: inherit; }
 .admin-panel .state-message { padding: 20px; text-align: left; }
 .admin-panel .state-message a, .admin-form .form-message a { color: var(--lavender); font-weight: 700; text-decoration: none; }
 .admin-panel .state-message a:hover, .admin-form .form-message a:hover { color: var(--purple-500); }
+.admin-form-actions { display: flex; align-items: center; gap: 11px; }
+.admin-form .admin-secondary-button { width: auto; }
+.admin-section { max-width: 900px; margin: 48px auto 0; padding-bottom: 30px; }
+.admin-section .section-heading h2 { font-size: 26px; }
+.admin-game-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.admin-game-item { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 17px; border: 1px solid var(--line); border-radius: 13px; background: linear-gradient(145deg, rgba(36, 43, 74, 0.8), rgba(25, 30, 54, 0.88)); }
+.admin-game-item h3 { margin: 0; font-size: 15px; }
+.admin-game-genre { margin: 5px 0 0; color: var(--text-muted); font-size: 11px; }
+.admin-game-actions { display: flex; flex-shrink: 0; gap: 7px; }
+.admin-secondary-button, .admin-danger-button { padding: 8px 10px; border: 1px solid rgba(167, 139, 250, 0.38); border-radius: 8px; background: rgba(139, 92, 246, 0.12); color: var(--lavender); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.admin-secondary-button:hover:not(:disabled) { border-color: var(--purple-500); background: rgba(139, 92, 246, 0.23); }
+.admin-danger-button { border-color: rgba(248, 113, 113, 0.35); background: rgba(127, 29, 29, 0.14); color: #ffb4bd; }
+.admin-danger-button:hover:not(:disabled) { border-color: rgba(248, 113, 113, 0.65); background: rgba(127, 29, 29, 0.28); }
+.admin-secondary-button:disabled, .admin-danger-button:disabled { opacity: 0.6; cursor: wait; }
+@media (max-width: 700px) { .admin-game-list { grid-template-columns: 1fr; } }
 .auth-card h1 { margin: 0; font-size: 30px; letter-spacing: -0.04em; }
 .auth-intro { margin: 8px 0 22px; color: var(--text-muted); font-size: 14px; }
 .form-field { display: block; margin: 16px 0; color: var(--lavender); font-size: 13px; font-weight: 700; }
