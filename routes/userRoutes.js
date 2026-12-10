@@ -1,25 +1,11 @@
 const express = require('express');
-const {
-  retrieveAllUsers,
-  createUser,
-  retrieveUserById,
-  updateUserById,
-  deleteUserById,
-  getEmployeesAndManagers
-} = require('../controllers/userController');
+const { getAllUsers, getUserById, deleteUserById } = require('../controllers/userController');
+const { requireLogin, requireAdmin } = require('../utils/authMiddleware');
 
 const userRouter = express.Router();
 
-// All users
-userRouter.post('/', createUser)        // Add new user
-userRouter.get('/', retrieveAllUsers);  // Get all users
+userRouter.get('/', requireLogin, requireAdmin, getAllUsers);
+userRouter.get('/:id', requireLogin, requireAdmin, getUserById);
+userRouter.delete('/:id', requireLogin, requireAdmin, deleteUserById);
 
-// Specific user
-userRouter.get('/:id', retrieveUserById); // Get a specific user
-userRouter.put('/:id', updateUserById); // Update a specific user
-userRouter.delete('/:id', deleteUserById); // Delete a specific user
-
-// Get employees and their managers
-userRouter.get('/managers', getEmployeesAndManagers);
-
-module.exports = userRouter; 
+module.exports = userRouter;

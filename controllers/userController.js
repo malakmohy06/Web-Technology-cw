@@ -1,193 +1,109 @@
 const { db } = require('../db');
 
-// Retrieve all users
-const retrieveAllUsers = async (req, res) => {
+const getAllUsers = async (req, res) => {
     try {
-        const query = "SELECT * FROM USERS";
-        const [users] = await db.query(query);
-    
+        const [users] = await db.execute(
+            'SELECT ID, USERNAME, EMAIL, ROLE FROM USERS ORDER BY USERNAME, ID'
+        );
+
         return res.status(200).json({
-            status: "success",
+            status: 'success',
             results: users.length,
             data: users
         });
     } catch (error) {
-        return res.status(500).json({
-            message: "Database error",
-        });
+        console.error('Could not load users:', error);
+        return res.status(500).json({ message: 'Could not load accounts.' });
     }
 };
 
-const createUser = async (req, res) => {
-    const { username, email, password, role } = req.body;
+const getUserById = async (req, res) => {
+    const { id } = req.params;
 
-    if (!username || !email || !password || !role) {
+    if (!/^[1-9]\d*$/.test(id)) {
         return res.status(400).json({
-            message: "Please provide all required fields"
+            message: 'User ID must be a positive integer.'
         });
     }
 
-    const query = `INSERT INTO USERS (USERNAME, EMAIL, PASSWORD, ROLE)
-    VALUES('${username}', '${email}', '${password}', '${role}')
-    `;
-
     try {
-        const [result] = await db.query(query);
-
-        const createdUserQuery = `SELECT * FROM USERS WHERE ID = ${result.insertId}`;
-
-        const [newUser] = await db.query(createdUserQuery);
-
-        return res.status(201).json({
-            message: "User created successfully",
-            data: newUser[0]
-        });
-    } catch (error) {
-        return res.status(500).json({
-            message: "Database error"
-        });
-    }
-};  
-
-// Retrieve a specific user by ID
-const retrieveUserById = async (req, res) => {
-    const id = req.params.id;
-    const query = `SELECT * FROM USERS WHERE ID = ${id}`;
-
-    try {
-        const [users] = await db.query(query);
+        const [users] = await db.execute(
+            'SELECT ID, USERNAME, EMAIL, ROLE FROM USERS WHERE ID = ?',
+            [id]
+        );
 
         if (users.length === 0) {
-            return res.status(404).json({
-                message: "User not found"
-            });
+            return res.status(404).json({ message: 'Account not found.' });
         }
 
-        return res.status(200).json({
-            status: "success",
-            data: users
-        });
-
+        return res.status(200).json({ data: users[0] });
     } catch (error) {
-        return res.status(500).json({
-            message: "Database error",
-        });
+        console.error('Could not load account:', error);
+        return res.status(500).json({ message: 'Could not load account.' });
     }
 };
 
-// Update a specific user by ID partial update
-const updateUserById = async (req, res) => {
-    const id = Number(req.params.id);
-    const { username, email, password, role } = req.body;
-
-    if (!username && !email && !password && !role) {
-        return res.status(400).json({
-            message: "Please provide at least one field to update."
-        });
-    }
-
-    const selectQuery = `SELECT * FROM USERS WHERE ID = ${id}`;
-    const [users] = await db.query(selectQuery);
-
-    if (users.length === 0) {
-        return res.status(404).json({
-            message: "User not found"
-        });
-    }
-
-    const updatedUsername = username || users[0].USERNAME;
-    const updatedEmail = email || users[0].EMAIL;
-    const updatedPassword = password || users[0].PASSWORD;
-    const updatedRole = role || users[0].ROLE;
-
-    const query = `
-        UPDATE USERS
-        SET USERNAME = '${updatedUsername}',
-            EMAIL = '${updatedEmail}',
-            PASSWORD = '${updatedPassword}',
-            ROLE = '${updatedRole}'
-        WHERE ID = ${id}
-    `;
-
-    try {
-        const [result] = await db.query(query);
-
-        if (result.affectedRows === 0) {
-            return res.status(404).json({
-                message: "User not found"
-            });
-        }
-
-        const updatedUserQuery = `SELECT * FROM USERS WHERE ID = ${id}`;
-        const [updatedUser] = await db.query(updatedUserQuery);
-
-        return res.status(200).json({
-            message: "User updated successfully",
-            data: updatedUser
-        });
-
-    } catch (error) {
-        return res.status(500).json({
-            message: "Database error",
-        });
-    }
-};
-
-// Delete a specific user by ID
 const deleteUserById = async (req, res) => {
-    const id = Number(req.params.id);
-    const query = `DELETE FROM USERS WHERE ID = ${id}`;
+    const { id } = req.params;
+
+    if (!/^[1-9]\d*$/.test(id)) {
+        return res.status(400).json({
+            message: 'User ID must be a positive integer.'
+        });
+    }
+
+    let connection;
+    let transactionStarted = false;
 
     try {
-        const [result] = await db.query(query);
+        connection = await db.getConnection();
+        await connection.beginTransaction();
+        transactionStarted = true;
 
-        if (result.affectedRows === 0) {
-            return res.status(404).json({
-                message: "User not found"
+        const [users] = await connection.execute(
+            'SELECT ID, ROLE FROM USERS WHERE ID = ? FOR UPDATE',
+            [id]
+        );
+
+        if (users.length === 0) {
+            await connection.rollback();
+            transactionStarted = false;
+            return res.status(404).json({ message: 'Account not found.' });
+        }
+
+        if (users[0].ROLE !== 'user') {
+            await connection.rollback();
+            transactionStarted = false;
+            return res.status(403).json({
+                message: 'Admin accounts cannot be deleted here.'
             });
         }
 
-        return res.status(200).json({
-            message: "User deleted successfully"
-        });
+        // Remove related rows first so the account's foreign keys do not block deletion.
+        await connection.execute(
+            'UPDATE USERS SET MANAGER_ID = NULL WHERE MANAGER_ID = ?',
+            [id]
+        );
+        await connection.execute('DELETE FROM COMMENTS WHERE USER_ID = ?', [id]);
+        await connection.execute('DELETE FROM BACKLOG WHERE USER_ID = ?', [id]);
+        await connection.execute('DELETE FROM USERS WHERE ID = ?', [id]);
+
+        await connection.commit();
+        transactionStarted = false;
+
+        return res.status(200).json({ message: 'Account deleted successfully.' });
     } catch (error) {
-        return res.status(500).json({
-            message: "Database error",
-        });
+        if (connection && transactionStarted) {
+            await connection.rollback();
+        }
+
+        console.error('Could not delete account:', error);
+        return res.status(500).json({ message: 'Could not delete account.' });
+    } finally {
+        if (connection) {
+            connection.release();
+        }
     }
 };
 
-const getEmployeesAndManagers = async (req, res) => {
-    try {
-        const query = `SELECT
-            e.ID,
-            e.USERNAME AS Employee,
-            m.USERNAME AS Manager
-
-            FROM USERS AS e
-
-            LEFT JOIN USERS AS m
-                ON e.MANAGER_ID = m.ID;
-        `;
-        const [users] = await db.query(query);
-
-        return res.status(200).json({
-            status: "success",
-            results: users.length,
-            data: users
-        });
-    } catch (error) {
-        return res.status(500).json({
-            message: "Database error",
-        });
-    }
-}
-
-module.exports = {
-    retrieveAllUsers,
-    createUser,
-    retrieveUserById,
-    updateUserById,
-    deleteUserById,
-    getEmployeesAndManagers
-};
+module.exports = { getAllUsers, getUserById, deleteUserById };
