@@ -3,6 +3,9 @@ const detailsState = document.getElementById('details-state');
 const detailsCard = document.getElementById('game-details');
 const ratingList = document.getElementById('rating-list');
 const commentList = document.getElementById('comment-list');
+const contributionSection = document.getElementById('community-contribution');
+const contributionForms = document.getElementById('community-forms');
+const communityAccess = document.getElementById('community-access');
 
 function addEmptyState(target, text) {
   const message = document.createElement('p');
@@ -74,6 +77,87 @@ function renderComments(comments) {
   });
 }
 
+function showLoginPrompt(message = 'Log in or create an account to rate and comment.') {
+  communityAccess.replaceChildren(document.createTextNode(`${message} `));
+  const loginLink = document.createElement('a');
+  loginLink.href = 'login.html';
+  loginLink.textContent = 'Log in';
+  const separator = document.createTextNode(' · ');
+  const signupLink = document.createElement('a');
+  signupLink.href = 'signup.html';
+  signupLink.textContent = 'Create account';
+  communityAccess.append(loginLink, separator, signupLink);
+  communityAccess.hidden = false;
+  contributionForms.hidden = true;
+}
+
+async function loadContributionAccess() {
+  contributionSection.hidden = false;
+  try {
+    const response = await fetch(`${API}/auth/me`, { credentials: 'include' });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.data) {
+      showLoginPrompt();
+      return;
+    }
+    communityAccess.hidden = true;
+    contributionForms.hidden = false;
+  } catch {
+    communityAccess.textContent = 'Could not check your sign-in. Refresh the page and try again.';
+    communityAccess.hidden = false;
+    contributionForms.hidden = true;
+  }
+}
+
+async function submitContribution(form, endpoint, payload, messageId) {
+  const message = document.getElementById(messageId);
+  const button = form.querySelector('button[type="submit"]');
+  message.textContent = '';
+  message.classList.remove('form-error', 'form-success');
+  button.disabled = true;
+
+  try {
+    const response = await fetch(`${API}${endpoint}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(payload)
+    });
+    const result = await response.json().catch(() => ({}));
+    if (response.status === 401) {
+      showLoginPrompt(result.message || 'Your session has ended. Log in to continue.');
+      return;
+    }
+    if (!response.ok) throw new Error(result.message || 'Could not submit your response.');
+
+    message.textContent = result.message || 'Thanks for sharing!';
+    message.classList.add('form-success');
+    form.reset();
+    await loadDetails();
+  } catch (error) {
+    message.textContent = error instanceof TypeError
+      ? 'Could not reach the server. Please try again.'
+      : error.message;
+    message.classList.add('form-error');
+  } finally {
+    button.disabled = false;
+  }
+}
+
+document.getElementById('rating-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const rating = Number(new FormData(event.currentTarget).get('rating'));
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) return;
+  submitContribution(event.currentTarget, `/games/${gameId}/ratings`, { rating }, 'rating-message');
+});
+
+document.getElementById('comment-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const comment = new FormData(event.currentTarget).get('comment').trim();
+  if (!comment) return;
+  submitContribution(event.currentTarget, `/games/${gameId}/comments`, { comment }, 'comment-message');
+});
+
 async function loadDetails() {
   if (!/^[1-9]\d*$/.test(gameId || '')) {
     detailsState.textContent = 'That game link is not valid.';
@@ -111,6 +195,7 @@ async function loadDetails() {
     }
     renderRatings(Array.isArray(ratingsResult.data) ? ratingsResult.data : []);
     renderComments(Array.isArray(commentsResult.data) ? commentsResult.data : []);
+    await loadContributionAccess();
     detailsState.hidden = true;
     detailsCard.hidden = false;
   } catch (error) {

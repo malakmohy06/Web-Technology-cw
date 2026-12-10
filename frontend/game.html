@@ -33,6 +33,36 @@
       <a id="download-link" class="hero-button details-download" hidden>Visit download page ↗</a>
     </article>
 
+    <section id="community-contribution" class="details-section contribution-section" aria-labelledby="contribution-title" hidden>
+      <div class="section-heading">
+        <div><p class="eyebrow section-eyebrow">YOUR THOUGHTS</p><h2 id="contribution-title">Rate and comment</h2></div>
+      </div>
+      <p id="community-access" class="activity-empty" role="status" hidden></p>
+      <div id="community-forms" class="contribution-grid" hidden>
+        <form id="rating-form" class="contribution-card">
+          <h3>Your rating</h3>
+          <fieldset class="rating-options">
+            <legend>Choose a rating from 1 to 5 stars</legend>
+            <label><input type="radio" name="rating" value="1" required><span aria-hidden="true">1</span></label>
+            <label><input type="radio" name="rating" value="2"><span aria-hidden="true">2</span></label>
+            <label><input type="radio" name="rating" value="3"><span aria-hidden="true">3</span></label>
+            <label><input type="radio" name="rating" value="4"><span aria-hidden="true">4</span></label>
+            <label><input type="radio" name="rating" value="5"><span aria-hidden="true">5</span></label>
+          </fieldset>
+          <button class="primary-button" type="submit">Send rating</button>
+          <p id="rating-message" class="form-message" role="status" aria-live="polite"></p>
+        </form>
+        <form id="comment-form" class="contribution-card">
+          <h3>Leave a comment</h3>
+          <label class="form-field" for="comment-text">Your comment
+            <textarea id="comment-text" name="comment" rows="4" maxlength="1000" required></textarea>
+          </label>
+          <button class="primary-button" type="submit">Post comment</button>
+          <p id="comment-message" class="form-message" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
     <section class="details-section" aria-labelledby="ratings-title">
       <div class="section-heading">
         <div><p class="eyebrow section-eyebrow">PLAYER SCORES</p><h2 id="ratings-title">Ratings</h2></div>
