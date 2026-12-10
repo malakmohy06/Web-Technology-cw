@@ -12,6 +12,14 @@ async function updateNavigationForSession() {
     const greeting = document.createElement('span');
     greeting.className = 'nav-greeting';
     greeting.textContent = `Hi, ${user.USERNAME}`;
+    const navigationItems = [greeting];
+    if (user.ROLE === 'admin') {
+      const adminLink = document.createElement('a');
+      adminLink.className = 'admin-nav-link';
+      adminLink.href = 'admin.html';
+      adminLink.textContent = 'Admin tools';
+      navigationItems.push(adminLink);
+    }
     const logoutButton = document.createElement('button');
     logoutButton.className = 'nav-logout';
     logoutButton.type = 'button';
@@ -24,7 +32,8 @@ async function updateNavigationForSession() {
         window.location.reload();
       }
     });
-    slot.replaceChildren(greeting, logoutButton);
+    navigationItems.push(logoutButton);
+    slot.replaceChildren(...navigationItems);
   } catch {
     // Keep the public catalogue available if the session check cannot connect.
   }

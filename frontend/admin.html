@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101426">
+  <title>Admin tools · Gaming Hub</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Gaming Hub home">
+      <span class="brand-mark" aria-hidden="true">G</span>
+      <span>Gaming<span class="brand-accent">Hub</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="/#games">Games</a>
+      <a href="backlog.html">My backlog</a>
+      <div id="nav-auth" class="nav-auth">
+        <a class="login-link" href="login.html">Log in</a>
+        <a class="signup-link" href="signup.html">Sign up</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page-shell details-shell">
+    <a class="back-link" href="/#games">← Back to games</a>
+    <section class="admin-panel" aria-labelledby="admin-title">
+      <p class="eyebrow section-eyebrow">ADMIN TOOLS</p>
+      <h1 id="admin-title">Add a game</h1>
+      <p class="admin-intro">Add a game and its details to the Gaming Hub collection.</p>
+      <p id="admin-access-message" class="state-message" role="status" aria-live="polite">Checking admin access…</p>
+
+      <form id="create-game-form" class="admin-form" hidden>
+        <label class="form-field" for="game-title">Game title
+          <input id="game-title" name="title" type="text" maxlength="255" required>
+        </label>
+        <label class="form-field" for="game-genre">Genre
+          <select id="game-genre" name="genreId" required>
+            <option value="">Choose a genre</option>
+          </select>
+        </label>
+        <label class="form-field" for="game-description">Description
+          <textarea id="game-description" name="description" rows="5" maxlength="5000"></textarea>
+        </label>
+        <label class="form-field" for="download-url">Download link
+          <input id="download-url" name="downloadUrl" type="url" placeholder="https://example.com/game">
+        </label>
+        <p id="create-game-message" class="form-message" role="status" aria-live="polite"></p>
+        <button id="create-game-button" class="primary-button" type="submit">Add game</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="/">
+      <span class="brand-mark" aria-hidden="true">G</span>
+      <span>Gaming<span class="brand-accent">Hub</span></span>
+    </a>
+    <p>Made for the games you love.</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
