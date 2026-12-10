@@ -7,6 +7,7 @@ const {
   createBacklogTable,
   createRefreshTokenTable,
   createCommentTable,
+  createGameRatingTable,
   } = require('./db.js');
 const dotenv = require('dotenv');
 dotenv.config();
@@ -24,6 +25,9 @@ async function startServer() {
 
     await db.query(createCommentTable);
     console.log('Comments table created or already exists.');
+
+    await db.query(createGameRatingTable);
+    console.log('Game ratings table created or already exists.');
 
     await db.query(createBacklogTable);
     console.log('Backlog table created or already exists.');

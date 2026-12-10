@@ -69,6 +69,19 @@ const createCommentTable = `
         FOREIGN KEY (GAME_ID) REFERENCES GAMES(ID)
     )
 `;
+const createGameRatingTable = `
+    CREATE TABLE IF NOT EXISTS GAME_RATINGS (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        USER_ID INT NOT NULL,
+        GAME_ID INT NOT NULL,
+        RATING TINYINT NOT NULL,
+        CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY unique_user_game_rating (USER_ID, GAME_ID),
+        CONSTRAINT chk_game_rating_range CHECK (RATING BETWEEN 1 AND 5),
+        FOREIGN KEY (USER_ID) REFERENCES USERS(ID) ON DELETE CASCADE,
+        FOREIGN KEY (GAME_ID) REFERENCES GAMES(ID) ON DELETE CASCADE
+    )
+`;
 module.exports = {
     createGameTable,
     createBacklogTable,
@@ -77,4 +90,5 @@ module.exports = {
     createRefreshTokenTable,
     createGenreTable,
     createCommentTable,
+    createGameRatingTable,
 }

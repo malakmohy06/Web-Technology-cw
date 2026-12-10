@@ -1,5 +1,11 @@
 const { db } = require('../db');
 
+const normalizeRatingSummary = (game) => ({
+    ...game,
+    AVERAGE_RATING: Number(game.AVERAGE_RATING),
+    RATING_COUNT: Number(game.RATING_COUNT)
+});
+
 const getAllGames = async (req, res) => {
     const page = Math.max(parseInt(req.query.page) || 1, 1);
     const take = Math.max(parseInt(req.query.take) || 10, 1);
@@ -11,9 +17,16 @@ const getAllGames = async (req, res) => {
         );
 
         const [games] = await db.query(
-            `SELECT G.ID, G.TITLE, GENRES.NAME AS GENRE
+            `SELECT G.ID, G.TITLE, GENRES.NAME AS GENRE,
+                    COALESCE(R.AVERAGE_RATING, 0) AS AVERAGE_RATING,
+                    COALESCE(R.RATING_COUNT, 0) AS RATING_COUNT
              FROM GAMES G
              JOIN GENRES ON GENRES.ID = G.GENRE_ID
+             LEFT JOIN (
+                 SELECT GAME_ID, CAST(ROUND(AVG(RATING)) AS UNSIGNED) AS AVERAGE_RATING, COUNT(*) AS RATING_COUNT
+                 FROM GAME_RATINGS
+                 GROUP BY GAME_ID
+             ) R ON R.GAME_ID = G.ID
              ORDER BY G.TITLE, G.ID
              LIMIT ? OFFSET ?`,
             [take, offset]
@@ -27,7 +40,7 @@ const getAllGames = async (req, res) => {
             take,
             total,
             totalPages: Math.ceil(total / take),
-            data: games
+            data: games.map(normalizeRatingSummary)
         });
     } catch (error) {
         return res.status(500).json({
@@ -62,13 +75,23 @@ const getGameById = async (req, res) => {
 
     try {
         const [games] = await db.execute(
-            'SELECT G.ID, G.TITLE, GENRES.NAME AS GENRE, G.DESCRIPTION, G.DOWNLOAD_URL FROM GAMES G JOIN GENRES ON GENRES.ID = G.GENRE_ID WHERE G.ID = ?',
+            `SELECT G.ID, G.TITLE, GENRES.NAME AS GENRE, G.DESCRIPTION, G.DOWNLOAD_URL,
+                    COALESCE(R.AVERAGE_RATING, 0) AS AVERAGE_RATING,
+                    COALESCE(R.RATING_COUNT, 0) AS RATING_COUNT
+             FROM GAMES G
+             JOIN GENRES ON GENRES.ID = G.GENRE_ID
+             LEFT JOIN (
+                 SELECT GAME_ID, CAST(ROUND(AVG(RATING)) AS UNSIGNED) AS AVERAGE_RATING, COUNT(*) AS RATING_COUNT
+                 FROM GAME_RATINGS
+                 GROUP BY GAME_ID
+             ) R ON R.GAME_ID = G.ID
+             WHERE G.ID = ?`,
       [id]
         );
 
         if (games.length === 0) {
             return res.status(404).json({ message: 'Game not found.' }); }
-        return res.status(200).json({ status: 'success', data: games[0] });
+        return res.status(200).json({ status: 'success', data: normalizeRatingSummary(games[0]) });
         } catch (error) {
         console.error('Could not load game:', error);
         return res.status(500).json({ message: 'Could not load the game.' });}
@@ -230,4 +253,87 @@ const deleteComment = async (req, res) => {
         return res.status(500).json({ message: 'Could not remove comment.' });
     }
 };
-module.exports = { getAllGames, getAllGenres, getGameById , createGame, updateGame, deleteGame, getGameComments, addGameComment, deleteComment};
+const getGameRatings = async (req, res) => {
+    const { id } = req.params;
+
+    if (!/^[1-9]\d*$/.test(id)) {
+        return res.status(400).json({ message: 'Game ID must be a positive integer.' });
+    }
+
+    try {
+        const [games] = await db.execute('SELECT ID FROM GAMES WHERE ID = ?', [id]);
+        if (games.length === 0) {
+            return res.status(404).json({ message: 'Game not found.' });
+        }
+
+        const [ratings] = await db.execute(
+            `SELECT R.ID, U.USERNAME, R.RATING, R.CREATED_AT
+             FROM GAME_RATINGS R
+             JOIN USERS U ON U.ID = R.USER_ID
+             WHERE R.GAME_ID = ?
+             ORDER BY R.CREATED_AT DESC, R.ID DESC`,
+            [id]
+        );
+
+        return res.status(200).json({ data: ratings });
+    } catch (error) {
+        return res.status(500).json({ message: 'Could not load game ratings.' });
+    }
+};
+
+const addGameRating = async (req, res) => {
+    const { id } = req.params;
+    const rating = req.body?.rating;
+
+    if (!/^[1-9]\d*$/.test(id)) {
+        return res.status(400).json({ message: 'Game ID must be a positive integer.' });
+    }
+
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+        return res.status(400).json({ message: 'Rating must be an integer from 1 to 5.' });
+    }
+
+    try {
+        const [games] = await db.execute('SELECT ID FROM GAMES WHERE ID = ?', [id]);
+        if (games.length === 0) {
+            return res.status(404).json({ message: 'Game not found.' });
+        }
+
+        const [result] = await db.execute(
+            'INSERT INTO GAME_RATINGS (USER_ID, GAME_ID, RATING) VALUES (?, ?, ?)',
+            [req.user.ID, id, rating]
+        );
+
+        return res.status(201).json({
+            message: 'Rating added.',
+            data: { ID: result.insertId, GAME_ID: Number(id), RATING: rating }
+        });
+    } catch (error) {
+        if (error.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json({ message: 'You have already rated this game.' });
+        }
+
+        return res.status(500).json({ message: 'Could not add game rating.' });
+    }
+};
+
+const deleteGameRating = async (req, res) => {
+    const { ratingId } = req.params;
+
+    if (!/^[1-9]\d*$/.test(ratingId)) {
+        return res.status(400).json({ message: 'Rating ID must be a positive integer.' });
+    }
+
+    try {
+        const [result] = await db.execute('DELETE FROM GAME_RATINGS WHERE ID = ?', [ratingId]);
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ message: 'Rating not found.' });
+        }
+
+        return res.status(200).json({ message: 'Rating removed.' });
+    } catch (error) {
+        return res.status(500).json({ message: 'Could not remove rating.' });
+    }
+};
+
+module.exports = { getAllGames, getAllGenres, getGameById, createGame, updateGame, deleteGame, getGameComments, addGameComment, deleteComment, getGameRatings, addGameRating, deleteGameRating };
