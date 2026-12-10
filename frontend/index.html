@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101426">
+  <title>Gaming Hub</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Gaming Hub home">
+      <span class="brand-mark" aria-hidden="true">G</span>
+      <span>Gaming<span class="brand-accent">Hub</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a class="nav-active" href="/">Discover</a>
+      <a href="#games">Games</a>
+      <div id="nav-auth" class="nav-auth">
+        <a class="login-link" href="login.html">Log in</a>
+        <a class="signup-link" href="signup.html">Sign up</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page-shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow"><span class="eyebrow-dot"></span> YOUR NEXT FAVORITE GAME IS HERE</p>
+      <h1 id="hero-title">Find your next <span>adventure.</span></h1>
+      <p class="hero-copy">A little place to discover games, keep your favourites close, and find what to play next.</p>
+      <a class="hero-button" href="#games">Explore the games <span aria-hidden="true">↓</span></a>
+      <div class="hero-orb hero-orb-one" aria-hidden="true"></div>
+      <div class="hero-orb hero-orb-two" aria-hidden="true"></div>
+    </section>
+
+    <section id="games" class="catalogue" aria-labelledby="catalogue-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow section-eyebrow">THE COLLECTION</p>
+          <h2 id="catalogue-title">Explore games</h2>
+        </div>
+        <p id="catalogue-count" class="catalogue-count" aria-live="polite">Loading the collection…</p>
+      </div>
+
+      <div id="game-grid" class="game-grid" aria-live="polite" aria-busy="true">
+        <p class="state-message">Loading games…</p>
+      </div>
+
+      <div class="pagination" aria-label="Game pages">
+        <button id="previous-page" class="page-button" type="button" disabled>← <span>Previous</span></button>
+        <span id="page-indicator" class="page-indicator">Page 1</span>
+        <button id="next-page" class="page-button" type="button" disabled><span>Next</span> →</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="/">
+      <span class="brand-mark" aria-hidden="true">G</span>
+      <span>Gaming<span class="brand-accent">Hub</span></span>
+    </a>
+    <p>Made for the games you love.</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
