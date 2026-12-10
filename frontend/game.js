@@ -8,6 +8,8 @@ const contributionForms = document.getElementById('community-forms');
 const communityAccess = document.getElementById('community-access');
 const backlogButton = document.getElementById('add-backlog-button');
 const backlogMessage = document.getElementById('backlog-message');
+const moderationMessage = document.getElementById('moderation-message');
+let isAdmin = false;
 
 function addEmptyState(target, text) {
   const message = document.createElement('p');
@@ -33,6 +35,43 @@ function renderRatingSummary(game) {
   document.getElementById('game-rating').replaceChildren(stars, text);
 }
 
+function createModerationButton(recordType, recordId, username) {
+  if (!isAdmin) return null;
+  const button = document.createElement('button');
+  const label = recordType === 'comments' ? 'comment' : 'rating';
+  button.type = 'button';
+  button.className = 'moderation-remove';
+  button.textContent = 'Remove';
+  button.setAttribute('aria-label', `Remove ${label} by ${username}`);
+  button.addEventListener('click', async () => {
+    if (!window.confirm(`Remove this ${label}?`)) return;
+    button.disabled = true;
+    moderationMessage.textContent = '';
+    moderationMessage.classList.remove('form-error', 'form-success');
+    try {
+      const response = await fetch(`${API}/games/${recordType}/${encodeURIComponent(recordId)}`, {
+        method: 'DELETE',
+        credentials: 'include'
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message || `Could not remove this ${label}.`);
+      moderationMessage.textContent = result.message || `${label} removed.`;
+      moderationMessage.classList.add('form-success');
+      moderationMessage.hidden = false;
+      await loadDetails();
+    } catch (error) {
+      moderationMessage.textContent = error instanceof TypeError
+        ? 'Could not reach the server. Please try again.'
+        : error.message;
+      moderationMessage.classList.add('form-error');
+      moderationMessage.hidden = false;
+    } finally {
+      button.disabled = false;
+    }
+  });
+  return button;
+}
+
 function renderRatings(ratings) {
   if (!ratings.length) return addEmptyState(ratingList, 'No ratings yet.');
   ratingList.replaceChildren();
@@ -48,6 +87,8 @@ function renderRatings(ratings) {
     score.setAttribute('aria-label', `${rating.RATING} out of 5`);
     score.textContent = `${'★'.repeat(rating.RATING)}${'☆'.repeat(5 - rating.RATING)} ${rating.RATING}/5`;
     heading.append(name, score);
+    const removeButton = createModerationButton('ratings', rating.ID, rating.USERNAME);
+    if (removeButton) heading.appendChild(removeButton);
     const date = document.createElement('time');
     date.className = 'activity-date';
     date.textContent = formatDate(rating.CREATED_AT);
@@ -74,6 +115,8 @@ function renderComments(comments) {
     body.className = 'activity-text';
     body.textContent = comment.COMMENT_TEXT;
     heading.append(name, date);
+    const removeButton = createModerationButton('comments', comment.ID, comment.USERNAME);
+    if (removeButton) heading.appendChild(removeButton);
     item.append(heading, body);
     commentList.appendChild(item);
   });
@@ -96,6 +139,7 @@ function showLoginPrompt(message = 'Log in or create an account to save games, r
 
 async function loadContributionAccess() {
   contributionSection.hidden = false;
+  isAdmin = false;
   try {
     const response = await fetch(`${API}/auth/me`, { credentials: 'include' });
     const result = await response.json().catch(() => ({}));
@@ -106,6 +150,7 @@ async function loadContributionAccess() {
     communityAccess.hidden = true;
     contributionForms.hidden = false;
     backlogButton.hidden = false;
+    isAdmin = result.data.ROLE === 'admin';
   } catch {
     communityAccess.textContent = 'Could not check your sign-in. Refresh the page and try again.';
     communityAccess.hidden = false;
@@ -230,9 +275,9 @@ async function loadDetails() {
       link.rel = 'noopener noreferrer';
       link.hidden = false;
     }
+    await loadContributionAccess();
     renderRatings(Array.isArray(ratingsResult.data) ? ratingsResult.data : []);
     renderComments(Array.isArray(commentsResult.data) ? commentsResult.data : []);
-    await loadContributionAccess();
     detailsState.hidden = true;
     detailsCard.hidden = false;
   } catch (error) {

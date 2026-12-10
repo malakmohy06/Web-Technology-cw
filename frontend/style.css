@@ -200,6 +200,10 @@ button { font: inherit; }
 .contribution-card .form-message:not(:empty) { margin: 12px 0 0; }
 .activity-empty a { color: var(--lavender); font-weight: 700; text-decoration: none; }
 .activity-empty a:hover { color: var(--purple-500); }
+.moderation-remove { padding: 6px 9px; border: 1px solid rgba(248, 113, 113, 0.35); border-radius: 8px; background: rgba(127, 29, 29, 0.14); color: #ffb4bd; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.moderation-remove:hover:not(:disabled) { border-color: rgba(248, 113, 113, 0.65); background: rgba(127, 29, 29, 0.28); }
+.moderation-remove:disabled { opacity: 0.6; cursor: wait; }
+.moderation-message { margin: 0 0 25px; font-size: 13px; }
 .backlog-nav-link { white-space: nowrap; }
 .backlog-grid { align-items: stretch; }
 .backlog-card { display: flex; flex-direction: column; align-items: flex-start; }
