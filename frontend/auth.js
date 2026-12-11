@@ -19,6 +19,12 @@ async function updateNavigationForSession() {
       adminLink.href = 'admin.html';
       adminLink.textContent = 'Admin tools';
       navigationItems.push(adminLink);
+
+      const accountsLink = document.createElement('a');
+      accountsLink.className = 'admin-nav-link';
+      accountsLink.href = 'admin-users.html';
+      accountsLink.textContent = 'Accounts';
+      navigationItems.push(accountsLink);
     }
     const logoutButton = document.createElement('button');
     logoutButton.className = 'nav-logout';

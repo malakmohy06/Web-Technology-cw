@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101426">
+  <title>Accounts · Gaming Hub</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin-users.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Gaming Hub home">
+      <span class="brand-mark" aria-hidden="true">G</span>
+      <span>Gaming<span class="brand-accent">Hub</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="/#games">Games</a>
+      <a href="backlog.html">My backlog</a>
+      <div id="nav-auth" class="nav-auth">
+        <a class="login-link" href="login.html">Log in</a>
+        <a class="signup-link" href="signup.html">Sign up</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page-shell details-shell accounts-shell">
+    <a class="back-link" href="admin.html">← Back to admin tools</a>
+    <section class="accounts-panel" aria-labelledby="accounts-title">
+      <p class="eyebrow section-eyebrow">ADMIN TOOLS</p>
+      <div class="section-heading accounts-heading">
+        <div>
+          <h1 id="accounts-title">User accounts</h1>
+          <p class="accounts-intro">View registered accounts and remove a player account when needed.</p>
+        </div>
+        <p id="accounts-count" class="catalogue-count" aria-live="polite"></p>
+      </div>
+      <p id="accounts-access-message" class="accounts-status" role="status" aria-live="polite">Checking admin access…</p>
+      <div id="accounts-list" class="account-list" aria-live="polite" aria-busy="true"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="/">
+      <span class="brand-mark" aria-hidden="true">G</span>
+      <span>Gaming<span class="brand-accent">Hub</span></span>
+    </a>
+    <p>Made for the games you love.</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+  <script src="admin-users.js"></script>
+</body>
+</html>
