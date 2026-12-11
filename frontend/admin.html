@@ -40,8 +40,15 @@
             <option value="">Choose a genre</option>
           </select>
         </label>
+        <label class="form-field" for="game-caption">Short caption
+          <textarea id="game-caption" name="caption" rows="2" maxlength="500"></textarea>
+        </label>
         <label class="form-field" for="game-description">Description
           <textarea id="game-description" name="description" rows="5" maxlength="5000"></textarea>
+        </label>
+        <label class="form-field" for="game-image-url">Artwork path
+          <input id="game-image-url" name="imageUrl" type="text" placeholder="/images/games/example.jpg">
+          <span class="field-hint">Put the image in frontend/images/games and enter its site path here.</span>
         </label>
         <label class="form-field" for="download-url">Download link
           <input id="download-url" name="downloadUrl" type="url" placeholder="https://example.com/game">

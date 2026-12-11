@@ -132,17 +132,21 @@ button { font: inherit; }
 .game-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; }
 .game-card {
   min-height: 188px;
-  padding: 21px;
+  padding: 0;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: linear-gradient(145deg, rgba(36, 43, 74, 0.94), rgba(25, 30, 54, 0.96));
   transition: transform 180ms ease, border-color 180ms ease;
 }
 .game-card:hover { transform: translateY(-3px); border-color: rgba(167, 139, 250, 0.4); }
+.game-card-image { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 1px solid var(--line); }
+.game-card-content { padding: 18px; }
 .card-topline { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .genre-pill { padding: 4px 9px; border: 1px solid rgba(167, 139, 250, 0.2); border-radius: 999px; background: rgba(139, 92, 246, 0.12); color: var(--lavender); font-size: 11px; }
 .game-id { color: #777995; font-size: 11px; }
-.game-card h3 { margin: 20px 0 13px; font-size: 19px; letter-spacing: -0.025em; }
+.game-card h3 { margin: 15px 0 8px; font-size: 19px; letter-spacing: -0.025em; }
+.game-caption { margin: 0 0 13px; color: var(--text-muted); font-size: 13px; }
 .card-details-link { display: inline-block; margin-top: 14px; color: var(--lavender); font-size: 13px; font-weight: 700; text-decoration: none; }
 .card-details-link:hover { color: var(--purple-500); }
 .rating-line { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 12px; }
@@ -166,7 +170,9 @@ button { font: inherit; }
 .back-link { display: inline-block; margin-bottom: 18px; color: var(--text-muted); font-size: 13px; text-decoration: none; }
 .back-link:hover { color: var(--lavender); }
 .details-card { margin-bottom: 42px; padding: clamp(24px, 5vw, 44px); border: 1px solid rgba(167, 139, 250, 0.2); border-radius: 20px; background: radial-gradient(ellipse at 88% 8%, rgba(112, 70, 213, 0.24), transparent 35%), linear-gradient(145deg, rgba(36, 43, 74, 0.94), rgba(25, 30, 54, 0.98)); }
+.details-artwork { display: block; width: 100%; max-height: 520px; margin: 0 0 27px; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--line); border-radius: 14px; }
 .details-card h1 { margin: 0; font-size: clamp(34px, 6vw, 52px); letter-spacing: -0.05em; }
+.details-caption { margin: 10px 0 0; color: var(--lavender); font-size: 16px; font-style: italic; }
 .details-rating { display: flex; align-items: center; gap: 11px; margin-top: 15px; color: var(--text-muted); font-size: 13px; }
 .details-description { max-width: 720px; margin: 24px 0; color: var(--text-muted); white-space: pre-wrap; }
 .details-download { margin-top: 2px; }

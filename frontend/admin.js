@@ -155,7 +155,9 @@ async function beginGameEdit(gameId) {
 
     createGameForm.elements.title.value = game.TITLE || '';
     createGameForm.elements.genreId.value = genreOption.value;
+    createGameForm.elements.caption.value = game.CAPTION || '';
     createGameForm.elements.description.value = game.DESCRIPTION || '';
+    createGameForm.elements.imageUrl.value = game.IMAGE_URL || '';
     createGameForm.elements.downloadUrl.value = game.DOWNLOAD_URL || '';
     editingGameId = game.ID;
     document.getElementById('admin-title').textContent = 'Edit game';
@@ -212,7 +214,9 @@ createGameForm.addEventListener('submit', async event => {
   const payload = {
     title: String(formData.get('title') || '').trim(),
     genreId: Number(formData.get('genreId')),
+    caption: String(formData.get('caption') || '').trim(),
     description: String(formData.get('description') || '').trim(),
+    imageUrl: String(formData.get('imageUrl') || '').trim(),
     downloadUrl: String(formData.get('downloadUrl') || '').trim()
   };
 

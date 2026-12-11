@@ -266,6 +266,16 @@ async function loadDetails() {
     document.title = `${game.TITLE} · Gaming Hub`;
     document.getElementById('game-genre').textContent = game.GENRE || 'Game';
     document.getElementById('game-title').textContent = game.TITLE;
+    const artwork = document.getElementById('game-artwork');
+    artwork.hidden = !game.IMAGE_URL;
+    if (game.IMAGE_URL) {
+      artwork.onerror = () => { artwork.hidden = true; };
+      artwork.src = game.IMAGE_URL;
+      artwork.alt = `${game.TITLE} artwork`;
+    }
+    const caption = document.getElementById('game-caption');
+    caption.textContent = game.CAPTION || '';
+    caption.hidden = !game.CAPTION;
     document.getElementById('game-description').textContent = game.DESCRIPTION || 'No description has been added for this game yet.';
     renderRatingSummary(game);
     if (game.DOWNLOAD_URL) {

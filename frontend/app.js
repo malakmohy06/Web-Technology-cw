@@ -19,6 +19,18 @@ function makeCard(game) {
   const card = document.createElement('article');
   card.className = 'game-card';
 
+  if (game.IMAGE_URL) {
+    const image = document.createElement('img');
+    image.className = 'game-card-image';
+    image.src = game.IMAGE_URL;
+    image.alt = `${game.TITLE} artwork`;
+    image.addEventListener('error', () => image.remove(), { once: true });
+    card.appendChild(image);
+  }
+
+  const content = document.createElement('div');
+  content.className = 'game-card-content';
+
   const topline = document.createElement('div');
   topline.className = 'card-topline';
   const genre = document.createElement('span');
@@ -51,13 +63,22 @@ function makeCard(game) {
     ratingLine.appendChild(label);
   }
 
-  card.append(topline, title, ratingLine);
+  content.append(topline, title);
+
+  if (game.CAPTION) {
+    const caption = document.createElement('p');
+    caption.className = 'game-caption';
+    caption.textContent = game.CAPTION;
+    content.appendChild(caption);
+  }
+  content.appendChild(ratingLine);
 
   const detailsLink = document.createElement('a');
   detailsLink.className = 'card-details-link';
   detailsLink.href = `game.html?id=${encodeURIComponent(game.ID)}`;
   detailsLink.textContent = 'View details →';
-  card.appendChild(detailsLink);
+  content.appendChild(detailsLink);
+  card.appendChild(content);
   return card;
 }
 
