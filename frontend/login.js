@@ -21,7 +21,7 @@ document.getElementById('login-form').addEventListener('submit', async (event) =
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.message || 'Could not log in.');
-    window.location.href = '/';
+    window.location.href = result.data?.ROLE === 'admin' ? '/admin.html' : '/';
   } catch (error) {
     message.textContent = error instanceof TypeError
       ? 'Could not reach the server. Please try again.'
