@@ -113,4 +113,36 @@ nextButton.addEventListener('click', () => {
   if (currentPage < totalPages) loadGames(currentPage + 1);
 });
 
+async function startCountdown() {
+  const display = document.getElementById('countdown-display');
+
+  try {
+    const response = await fetch(`${API}/countdown`);
+    if (!response.ok) throw new Error('Countdown unavailable.');
+    const { remainingMs } = await response.json();
+    const endAt = performance.now() + Math.max(0, Number(remainingMs) || 0);
+    let timer;
+
+    function updateCountdown() {
+      const secondsLeft = Math.ceil(Math.max(0, endAt - performance.now()) / 1000);
+      const days = Math.floor(secondsLeft / 86400);
+      const hours = Math.floor((secondsLeft % 86400) / 3600);
+      const minutes = Math.floor((secondsLeft % 3600) / 60);
+      const seconds = secondsLeft % 60;
+
+      display.textContent = secondsLeft === 0
+        ? 'It is release day in Egypt!'
+        : `${days}d ${hours}h ${minutes}m ${seconds}s`;
+
+      if (secondsLeft === 0) clearInterval(timer);
+    }
+
+    updateCountdown();
+    if (remainingMs > 0) timer = setInterval(updateCountdown, 1000);
+  } catch (error) {
+    display.textContent = 'Countdown unavailable.';
+  }
+}
+
+startCountdown();
 loadGames();

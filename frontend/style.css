@@ -116,6 +116,9 @@ button { font: inherit; }
   transition: transform 180ms ease, background-color 180ms ease;
 }
 .hero-button:hover { transform: translateY(-2px); background: var(--purple-700); }
+.release-countdown { display: flex; width: fit-content; flex-direction: column; gap: 2px; margin-top: 20px; padding: 11px 14px; border: 1px solid rgba(167, 139, 250, 0.24); border-radius: 11px; background: rgba(16, 20, 38, 0.52); }
+.countdown-label { color: var(--purple-500); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; }
+.release-countdown strong { color: var(--text-main); font-size: 17px; font-variant-numeric: tabular-nums; }
 .hero-orb { position: absolute; z-index: 0; border-radius: 50%; filter: blur(1px); pointer-events: none; }
 .hero-orb-one { width: 205px; height: 205px; top: 22px; right: 86px; border: 1px solid rgba(196, 181, 253, 0.15); background: radial-gradient(circle at 35% 35%, rgba(167, 139, 250, 0.2), rgba(112, 70, 213, 0.04) 65%); }
 .hero-orb-two { width: 85px; height: 85px; top: 127px; right: 213px; border: 1px solid rgba(196, 181, 253, 0.16); background: radial-gradient(circle at 30% 30%, rgba(167, 139, 250, 0.38), rgba(112, 70, 213, 0.08) 70%); }
