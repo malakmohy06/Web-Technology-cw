@@ -47,6 +47,20 @@
         <p id="catalogue-count" class="catalogue-count" aria-live="polite">Loading the collection…</p>
       </div>
 
+      <form id="catalogue-filters" class="catalogue-filters" role="search">
+        <label for="game-search">Search games
+          <input id="game-search" name="search" type="search" maxlength="100" placeholder="Search by title">
+        </label>
+        <label for="genre-filter">Genre
+          <select id="genre-filter" name="genreId">
+            <option value="">All genres</option>
+          </select>
+        </label>
+        <button class="filter-button" type="submit">Search</button>
+        <button id="clear-game-filters" class="filter-clear" type="button">Clear</button>
+      </form>
+      <p id="filter-message" class="filter-message" role="status" aria-live="polite"></p>
+
       <div id="game-grid" class="game-grid" aria-live="polite" aria-busy="true">
         <p class="state-message">Loading games…</p>
       </div>

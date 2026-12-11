@@ -3,6 +3,10 @@ const countLabel = document.getElementById('catalogue-count');
 const pageIndicator = document.getElementById('page-indicator');
 const previousButton = document.getElementById('previous-page');
 const nextButton = document.getElementById('next-page');
+const filterForm = document.getElementById('catalogue-filters');
+const searchInput = document.getElementById('game-search');
+const genreFilter = document.getElementById('genre-filter');
+const filterMessage = document.getElementById('filter-message');
 const take = 6;
 let currentPage = 1;
 let totalPages = 1;
@@ -91,7 +95,12 @@ async function loadGames(page = 1) {
   nextButton.disabled = true;
 
   try {
-    const response = await fetch(`${API}/games?page=${currentPage}&take=${take}`, {
+    const params = new URLSearchParams({ page: String(currentPage), take: String(take) });
+    const search = searchInput.value.trim();
+    if (search) params.set('search', search);
+    if (genreFilter.value) params.set('genreId', genreFilter.value);
+
+    const response = await fetch(`${API}/games?${params.toString()}`, {
       credentials: 'include'
     });
     const result = await response.json().catch(() => ({}));
@@ -101,7 +110,8 @@ async function loadGames(page = 1) {
     totalPages = Math.max(1, Number(result.totalPages) || 1);
     gameGrid.replaceChildren();
     if (games.length === 0) {
-      showMessage('No games in the collection yet. Check back soon!');
+      const hasFilters = Boolean(search || genreFilter.value);
+      showMessage(hasFilters ? 'No games match those filters.' : 'No games in the collection yet. Check back soon!');
     } else {
       games.forEach(game => gameGrid.appendChild(makeCard(game)));
     }
@@ -126,6 +136,37 @@ async function loadGames(page = 1) {
     gameGrid.setAttribute('aria-busy', 'false');
   }
 }
+
+async function loadGenres() {
+  try {
+    const response = await fetch(`${API}/games/genres`);
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.message || 'Could not load genres.');
+
+    const genres = Array.isArray(result.data) ? result.data : [];
+    genres.forEach(genre => {
+      const option = document.createElement('option');
+      option.value = genre.ID;
+      option.textContent = genre.NAME;
+      genreFilter.appendChild(option);
+    });
+    filterMessage.textContent = '';
+  } catch {
+    genreFilter.disabled = true;
+    filterMessage.textContent = 'Genre filter is unavailable right now.';
+  }
+}
+
+filterForm.addEventListener('submit', event => {
+  event.preventDefault();
+  loadGames(1);
+});
+genreFilter.addEventListener('change', () => loadGames(1));
+document.getElementById('clear-game-filters').addEventListener('click', () => {
+  searchInput.value = '';
+  genreFilter.value = '';
+  loadGames(1);
+});
 
 previousButton.addEventListener('click', () => {
   if (currentPage > 1) loadGames(currentPage - 1);
@@ -166,4 +207,5 @@ async function startCountdown() {
 }
 
 startCountdown();
+loadGenres();
 loadGames();

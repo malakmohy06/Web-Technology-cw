@@ -10,10 +10,33 @@ const getAllGames = async (req, res) => {
     const page = Math.max(parseInt(req.query.page) || 1, 1);
     const take = Math.max(parseInt(req.query.take) || 10, 1);
     const offset = (page - 1) * take;
+    const search = String(req.query.search || '').trim();
+    const genreIdText = String(req.query.genreId || '').trim();
+
+    if (search.length > 100) {
+        return res.status(400).json({ message: 'Search text must be 100 characters or fewer.' });
+    }
+
+    if (genreIdText && !/^[1-9]\d*$/.test(genreIdText)) {
+        return res.status(400).json({ message: 'Genre ID must be a positive integer.' });
+    }
+
+    const filters = [];
+    const filterValues = [];
+    if (search) {
+        filters.push('G.TITLE LIKE ?');
+        filterValues.push(`%${search}%`);
+    }
+    if (genreIdText) {
+        filters.push('G.GENRE_ID = ?');
+        filterValues.push(Number(genreIdText));
+    }
+    const whereClause = filters.length ? `WHERE ${filters.join(' AND ')}` : '';
 
     try {
         const [[count]] = await db.query(
-            'SELECT COUNT(*) AS total FROM GAMES'
+            `SELECT COUNT(*) AS total FROM GAMES G ${whereClause}`,
+            filterValues
         );
 
         const [games] = await db.query(
@@ -27,9 +50,10 @@ const getAllGames = async (req, res) => {
                  FROM GAME_RATINGS
                  GROUP BY GAME_ID
              ) R ON R.GAME_ID = G.ID
+             ${whereClause}
              ORDER BY G.TITLE, G.ID
              LIMIT ? OFFSET ?`,
-            [take, offset]
+            [...filterValues, take, offset]
         );
 
         const total = Number(count.total);
