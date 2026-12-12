@@ -10,6 +10,7 @@ const { hashPassword, verifyPassword } = require('../utils/passwords');
 const signToken = require('../utils/signToken');
 const crypto = require('crypto');
 const REFRESH_TOKEN_DAYS = 7;
+const useSecureCookie = req => req.secure || process.env.NODE_ENV === 'production';
 const registerUser = async (req, res) => {
     const { username, email, password } = req.body;
 
@@ -117,31 +118,47 @@ const loginUser = async (req, res) => {
         let refreshToken;
 
         if (rememberMe === true) {
-        refreshToken = crypto.randomBytes(32).toString('hex');
-        const tokenHash = crypto.createHash('sha256').update(refreshToken).digest('hex');
-        const expiresAt = new Date(Date.now() + REFRESH_TOKEN_DAYS * 24 * 60 * 60 * 1000);
+            refreshToken = crypto.randomBytes(32).toString('hex');
+            const tokenHash = crypto.createHash('sha256').update(refreshToken).digest('hex');
+            const expiresAt = new Date(Date.now() + REFRESH_TOKEN_DAYS * 24 * 60 * 60 * 1000);
 
-    await db.execute(
-        'INSERT INTO REFRESH_TOKENS (USER_ID, TOKEN_HASH, EXPIRES_AT) VALUES (?, ?, ?)',
-        [user.ID, tokenHash, expiresAt]
-    );
-}
+            await db.execute(
+                'INSERT INTO REFRESH_TOKENS (USER_ID, TOKEN_HASH, EXPIRES_AT) VALUES (?, ?, ?)',
+                [user.ID, tokenHash, expiresAt]
+            );
+        } else {
+            const oldRefreshToken = req.cookies?.refreshToken;
+            if (oldRefreshToken) {
+                const oldTokenHash = crypto.createHash('sha256').update(oldRefreshToken).digest('hex');
+                await db.execute(
+                    'DELETE FROM REFRESH_TOKENS WHERE TOKEN_HASH = ?',
+                    [oldTokenHash]
+                );
+            }
+
+            res.clearCookie('refreshToken', {
+                httpOnly: true,
+                secure: useSecureCookie(req),
+                sameSite: 'lax',
+                path: '/auth'
+            });
+        }
         res.cookie('jwt', token, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
+            secure: useSecureCookie(req),
             sameSite: 'lax',
             path: '/',
             maxAge: 15 * 60 * 1000
         });
         if (refreshToken) {
-        res.cookie('refreshToken', refreshToken, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
-            path: '/auth',
-            maxAge: REFRESH_TOKEN_DAYS * 24 * 60 * 60 * 1000
-      });
-}
+            res.cookie('refreshToken', refreshToken, {
+                httpOnly: true,
+                secure: useSecureCookie(req),
+                sameSite: 'lax',
+                path: '/auth',
+                maxAge: REFRESH_TOKEN_DAYS * 24 * 60 * 60 * 1000
+            });
+        }
 
         return res.status(200).json({
             message: 'User logged in successfully',
@@ -195,7 +212,10 @@ const refreshLogin = async (req, res) => {
             .digest('hex');
 
         const [tokens] = await db.execute(
-            'SELECT USER_ID FROM REFRESH_TOKENS WHERE TOKEN_HASH = ? AND EXPIRES_AT > NOW()',
+            `SELECT USER_ID,
+                    GREATEST(TIMESTAMPDIFF(MICROSECOND, NOW(), EXPIRES_AT) / 1000, 0) AS REMAINING_MS
+             FROM REFRESH_TOKENS
+             WHERE TOKEN_HASH = ? AND EXPIRES_AT > NOW()`,
             [tokenHash]
         );
 
@@ -213,19 +233,26 @@ const refreshLogin = async (req, res) => {
         }
 
         const user = users[0];
+        const remainingMs = Math.floor(Number(tokens[0].REMAINING_MS));
+        if (!Number.isFinite(remainingMs) || remainingMs <= 0) {
+            return res.status(401).json({ message: 'Please log in again.' });
+        }
+
         const newAccessToken = signToken(user.ID, user.ROLE);
         const newRefreshToken = crypto.randomBytes(32).toString('hex');
         const newTokenHash = crypto.createHash('sha256').update(newRefreshToken).digest('hex');
-        const expiresAt = new Date(Date.now() + REFRESH_TOKEN_DAYS * 24 * 60 * 60 * 1000);
 
-        await db.execute(
-            'UPDATE REFRESH_TOKENS SET TOKEN_HASH = ?, EXPIRES_AT = ? WHERE TOKEN_HASH = ?',
-            [newTokenHash, expiresAt, tokenHash]
+        const [rotation] = await db.execute(
+            'UPDATE REFRESH_TOKENS SET TOKEN_HASH = ? WHERE TOKEN_HASH = ? AND EXPIRES_AT > NOW()',
+            [newTokenHash, tokenHash]
         );
+        if (rotation.affectedRows !== 1) {
+            return res.status(401).json({ message: 'Please log in again.' });
+        }
 
         res.cookie('jwt', newAccessToken, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
+            secure: useSecureCookie(req),
             sameSite: 'lax',
             path: '/',
             maxAge: 15 * 60 * 1000
@@ -233,10 +260,10 @@ const refreshLogin = async (req, res) => {
 
         res.cookie('refreshToken', newRefreshToken, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
+            secure: useSecureCookie(req),
             sameSite: 'lax',
             path: '/auth',
-            maxAge: REFRESH_TOKEN_DAYS * 24 * 60 * 60 * 1000
+            maxAge: remainingMs
         });
 
         return res.status(200).json({
@@ -271,14 +298,14 @@ const refreshLogin = async (req, res) => {
 
         res.clearCookie('jwt', {
             httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
+            secure: useSecureCookie(req),
             sameSite: 'lax',
             path: '/'
         });
 
         res.clearCookie('refreshToken', {
             httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
+            secure: useSecureCookie(req),
             sameSite: 'lax',
             path: '/auth'
         });

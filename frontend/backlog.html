@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101426">
+  <title>My backlog · Gaming Hub</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Gaming Hub home">
+      <span class="brand-mark" aria-hidden="true">G</span>
+      <span>Gaming<span class="brand-accent">Hub</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="/#games">Games</a>
+      <a class="nav-active" href="backlog.html">My backlog</a>
+      <div id="nav-auth" class="nav-auth">
+        <a class="login-link" href="login.html">Log in</a>
+        <a class="signup-link" href="signup.html">Sign up</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page-shell details-shell">
+    <section class="catalogue" aria-labelledby="backlog-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow section-eyebrow">YOUR COLLECTION</p>
+          <h1 id="backlog-title">My backlog</h1>
+        </div>
+        <p id="backlog-count" class="catalogue-count" aria-live="polite">Loading your games…</p>
+      </div>
+
+      <div id="backlog-grid" class="game-grid backlog-grid" aria-live="polite" aria-busy="true">
+        <p class="state-message">Loading your backlog…</p>
+      </div>
+
+      <div class="pagination" aria-label="Backlog pages">
+        <button id="backlog-previous" class="page-button" type="button" disabled>← <span>Previous</span></button>
+        <span id="backlog-page" class="page-indicator">Page 1</span>
+        <button id="backlog-next" class="page-button" type="button" disabled><span>Next</span> →</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="/">
+      <span class="brand-mark" aria-hidden="true">G</span>
+      <span>Gaming<span class="brand-accent">Hub</span></span>
+    </a>
+    <p>Made for the games you love.</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+  <script src="backlog.js"></script>
+</body>
+</html>

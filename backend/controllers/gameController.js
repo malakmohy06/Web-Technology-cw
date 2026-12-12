@@ -10,14 +10,37 @@ const getAllGames = async (req, res) => {
     const page = Math.max(parseInt(req.query.page) || 1, 1);
     const take = Math.max(parseInt(req.query.take) || 10, 1);
     const offset = (page - 1) * take;
+    const search = String(req.query.search || '').trim();
+    const genreIdText = String(req.query.genreId || '').trim();
+
+    if (search.length > 100) {
+        return res.status(400).json({ message: 'Search text must be 100 characters or fewer.' });
+    }
+
+    if (genreIdText && !/^[1-9]\d*$/.test(genreIdText)) {
+        return res.status(400).json({ message: 'Genre ID must be a positive integer.' });
+    }
+
+    const filters = [];
+    const filterValues = [];
+    if (search) {
+        filters.push('G.TITLE LIKE ?');
+        filterValues.push(`%${search}%`);
+    }
+    if (genreIdText) {
+        filters.push('G.GENRE_ID = ?');
+        filterValues.push(Number(genreIdText));
+    }
+    const whereClause = filters.length ? `WHERE ${filters.join(' AND ')}` : '';
 
     try {
         const [[count]] = await db.query(
-            'SELECT COUNT(*) AS total FROM GAMES'
+            `SELECT COUNT(*) AS total FROM GAMES G ${whereClause}`,
+            filterValues
         );
 
         const [games] = await db.query(
-            `SELECT G.ID, G.TITLE, GENRES.NAME AS GENRE,
+            `SELECT G.ID, G.TITLE, GENRES.NAME AS GENRE, G.CAPTION, G.IMAGE_URL,
                     COALESCE(R.AVERAGE_RATING, 0) AS AVERAGE_RATING,
                     COALESCE(R.RATING_COUNT, 0) AS RATING_COUNT
              FROM GAMES G
@@ -27,9 +50,10 @@ const getAllGames = async (req, res) => {
                  FROM GAME_RATINGS
                  GROUP BY GAME_ID
              ) R ON R.GAME_ID = G.ID
+             ${whereClause}
              ORDER BY G.TITLE, G.ID
              LIMIT ? OFFSET ?`,
-            [take, offset]
+            [...filterValues, take, offset]
         );
 
         const total = Number(count.total);
@@ -75,7 +99,7 @@ const getGameById = async (req, res) => {
 
     try {
         const [games] = await db.execute(
-            `SELECT G.ID, G.TITLE, GENRES.NAME AS GENRE, G.DESCRIPTION, G.DOWNLOAD_URL,
+            `SELECT G.ID, G.TITLE, GENRES.NAME AS GENRE, G.CAPTION, G.DESCRIPTION, G.IMAGE_URL, G.DOWNLOAD_URL,
                     COALESCE(R.AVERAGE_RATING, 0) AS AVERAGE_RATING,
                     COALESCE(R.RATING_COUNT, 0) AS RATING_COUNT
              FROM GAMES G
@@ -98,7 +122,7 @@ const getGameById = async (req, res) => {
 };
 
 const createGame = async (req, res) => {
-    const { title, genreId, description, downloadUrl } = req.body || {};
+    const { title, genreId, caption, description, imageUrl, downloadUrl } = req.body || {};
     const id = Number(genreId);
 
     if (!title?.trim() || !Number.isInteger(id) || id < 1) {
@@ -109,9 +133,9 @@ const createGame = async (req, res) => {
 
     try {
         const [result] = await db.execute(
-            `INSERT INTO GAMES (TITLE, GENRE_ID, DESCRIPTION, DOWNLOAD_URL)
-             VALUES (?, ?, ?, ?)`,
-            [title.trim(), id, description || null, downloadUrl || null]
+            `INSERT INTO GAMES (TITLE, GENRE_ID, CAPTION, DESCRIPTION, IMAGE_URL, DOWNLOAD_URL)
+             VALUES (?, ?, ?, ?, ?, ?)`,
+            [title.trim(), id, caption || null, description || null, imageUrl || null, downloadUrl || null]
         );
 
         return res.status(201).json({
@@ -120,7 +144,9 @@ const createGame = async (req, res) => {
                 ID: result.insertId,
                 TITLE: title.trim(),
                 GENRE_ID: id,
+                CAPTION: caption || null,
                 DESCRIPTION: description || null,
+                IMAGE_URL: imageUrl || null,
                 DOWNLOAD_URL: downloadUrl || null
             }
         });
@@ -133,7 +159,7 @@ const createGame = async (req, res) => {
 
 const updateGame = async (req, res) => {
     const { id } = req.params;
-    const { title, genreId, description, downloadUrl } = req.body || {};
+    const { title, genreId, caption, description, imageUrl, downloadUrl } = req.body || {};
     const genre = Number(genreId);
 
     if (!/^[1-9]\d*$/.test(id) ||
@@ -148,9 +174,9 @@ const updateGame = async (req, res) => {
     try {
         const [result] = await db.execute(
             `UPDATE GAMES
-             SET TITLE = ?, GENRE_ID = ?, DESCRIPTION = ?, DOWNLOAD_URL = ?
+             SET TITLE = ?, GENRE_ID = ?, CAPTION = ?, DESCRIPTION = ?, IMAGE_URL = ?, DOWNLOAD_URL = ?
              WHERE ID = ?`,
-            [title.trim(), genre, description || null, downloadUrl || null, id]
+            [title.trim(), genre, caption || null, description || null, imageUrl || null, downloadUrl || null, id]
         );
 
         if (result.affectedRows === 0) {

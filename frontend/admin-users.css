@@ -1,0 +1,28 @@
+.accounts-shell { padding-bottom: 48px; }
+.accounts-panel { max-width: 900px; margin: 20px auto 0; padding: clamp(24px, 5vw, 42px); border: 1px solid rgba(167, 139, 250, 0.2); border-radius: 20px; background: linear-gradient(145deg, rgba(36, 43, 74, 0.94), rgba(25, 30, 54, 0.98)); }
+.accounts-heading { align-items: end; margin: 0 0 22px; }
+.accounts-heading h1 { margin: 0; font-size: clamp(30px, 5vw, 42px); letter-spacing: -0.045em; }
+.accounts-intro { max-width: 520px; margin: 9px 0 0; color: var(--text-muted); font-size: 14px; }
+.accounts-status { margin: 0 0 16px; color: var(--text-muted); font-size: 13px; }
+.accounts-status[hidden] { display: none; }
+.accounts-status.is-error { color: #ffb4bd; }
+.accounts-status.is-success { color: #9ee7be; }
+.account-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.account-card { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 14px; padding: 17px; border: 1px solid var(--line); border-radius: 13px; background: linear-gradient(145deg, rgba(36, 43, 74, 0.8), rgba(25, 30, 54, 0.88)); }
+.account-identity { min-width: 0; }
+.account-identity h2 { overflow-wrap: anywhere; margin: 0; font-size: 15px; }
+.account-email { overflow-wrap: anywhere; margin: 5px 0 0; color: var(--text-muted); font-size: 12px; }
+.account-actions { display: flex; flex-shrink: 0; align-items: center; gap: 8px; }
+.account-role { padding: 5px 9px; border: 1px solid rgba(167, 139, 250, 0.28); border-radius: 999px; background: rgba(139, 92, 246, 0.13); color: var(--lavender); font-size: 10px; font-weight: 700; }
+.account-role-admin { border-color: rgba(196, 181, 253, 0.2); background: rgba(196, 181, 253, 0.08); }
+.account-remove-button { padding: 8px 10px; border: 1px solid rgba(248, 113, 113, 0.35); border-radius: 8px; background: rgba(127, 29, 29, 0.14); color: #ffb4bd; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.account-remove-button:hover:not(:disabled) { border-color: rgba(248, 113, 113, 0.65); background: rgba(127, 29, 29, 0.28); }
+.account-remove-button:disabled { opacity: 0.6; cursor: wait; }
+.accounts-empty { grid-column: 1 / -1; margin: 0; padding: 30px 20px; border: 1px dashed var(--line); border-radius: 13px; color: var(--text-muted); text-align: center; }
+@media (max-width: 760px) {
+  .account-list { grid-template-columns: 1fr; }
+}
+@media (max-width: 460px) {
+  .account-card { align-items: flex-start; flex-direction: column; }
+  .account-actions { width: 100%; justify-content: space-between; }
+}
